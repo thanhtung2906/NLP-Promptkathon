@@ -1,0 +1,246 @@
+{
+  "random_state": 42,
+  "experiment_1_grammar": {
+    "dataset_size": 32,
+    "custom_rule_based": {
+      "micro": {
+        "tp": 21,
+        "fp": 2,
+        "fn": 3,
+        "precision": 0.913,
+        "recall": 0.875,
+        "f1": 0.8936,
+        "clean_sentences": 8,
+        "clean_false_positives": 0,
+        "clean_fpr": 0.0
+      },
+      "per_category": {
+        "subject_verb_agreement": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "accuracy": 0.9688
+        },
+        "article_error": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "tn": 28,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.8571,
+          "accuracy": 0.9688
+        },
+        "tense_error": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "singular_plural_error": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "preposition_error": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "word_order_error": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "sentence_structure_error": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 2,
+          "tn": 28,
+          "precision": 0.5,
+          "recall": 0.3333,
+          "f1": 0.4,
+          "accuracy": 0.9062
+        },
+        "punctuation_error": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "simple_regex_baseline": {
+      "micro": {
+        "tp": 13,
+        "fp": 2,
+        "fn": 11,
+        "precision": 0.8667,
+        "recall": 0.5417,
+        "f1": 0.6667,
+        "clean_sentences": 8,
+        "clean_false_positives": 1,
+        "clean_fpr": 0.125
+      },
+      "per_category": {
+        "subject_verb_agreement": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "f1": 0.5,
+          "accuracy": 0.9375
+        },
+        "article_error": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 2,
+          "tn": 28,
+          "precision": 0.5,
+          "recall": 0.3333,
+          "f1": 0.4,
+          "accuracy": 0.9062
+        },
+        "tense_error": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 1,
+          "tn": 28,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "accuracy": 0.9375
+        },
+        "singular_plural_error": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "accuracy": 0.9688
+        },
+        "preposition_error": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0
+        },
+        "word_order_error": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "accuracy": 0.9688
+        },
+        "sentence_structure_error": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "tn": 29,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.9062
+        },
+        "punctuation_error": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 29,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "accuracy": 0.9688
+        }
+      }
+    }
+  },
+  "experiment_2_band_prediction": {
+    "dataset_size": 24,
+    "unique_authors": 12,
+    "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+    "models": {
+      "rule_based": {
+        "mae": 0.8958,
+        "rmse": 1.0753,
+        "qwk": 0.5205
+      },
+      "linear_regression": {
+        "mae": 1.5208,
+        "rmse": 2.0078,
+        "qwk": 0.2944
+      },
+      "random_forest": {
+        "mae": 0.75,
+        "rmse": 0.8898,
+        "qwk": 0.723
+      },
+      "svr": {
+        "mae": 0.9792,
+        "rmse": 1.1502,
+        "qwk": 0.4275
+      }
+    },
+    "best_ml_model": "random_forest",
+    "saved_model_path": "/home/xuanthu/Data/NLP/ielts-writing-analyzer/backend/data/band_model.joblib"
+  },
+  "experiment_3_semantic_relevance": {
+    "tfidf_cosine": {
+      "mean_on_topic": 0.1335,
+      "mean_off_topic": 0.0239,
+      "separation_margin": 0.1096,
+      "threshold": 0.3,
+      "accuracy": 0.0833,
+      "on_topic_count": 22,
+      "off_topic_count": 2
+    },
+    "sbert_cosine": {
+      "model": "sentence-bert (all-MiniLM-L6-v2)",
+      "mean_on_topic": 0.6859,
+      "mean_off_topic": 0.1745,
+      "separation_margin": 0.5114,
+      "threshold": 0.3,
+      "accuracy": 1.0,
+      "on_topic_count": 22,
+      "off_topic_count": 2
+    }
+  }
+}

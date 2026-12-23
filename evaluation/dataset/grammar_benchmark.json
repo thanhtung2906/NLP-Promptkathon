@@ -1,0 +1,194 @@
+[
+  {
+    "id": "G01",
+    "sentence": "The government play a crucial role in protecting the environment.",
+    "expected_categories": ["subject_verb_agreement"],
+    "note": "Singular third-person subject 'government' takes base verb 'play' instead of 'plays'."
+  },
+  {
+    "id": "G02",
+    "sentence": "Many students is struggling to afford university tuition fees.",
+    "expected_categories": ["subject_verb_agreement"],
+    "note": "Plural subject 'students' paired with singular auxiliary 'is' instead of 'are'."
+  },
+  {
+    "id": "G03",
+    "sentence": "Everyone in the city have access to clean drinking water.",
+    "expected_categories": ["subject_verb_agreement"],
+    "note": "Indefinite singular pronoun 'Everyone' paired with plural verb 'have' instead of 'has'."
+  },
+  {
+    "id": "G04",
+    "sentence": "She is an university student studying environmental engineering.",
+    "expected_categories": ["article_error"],
+    "note": "Phonetic consonant /j/ onset in 'university' requires 'a' rather than 'an'."
+  },
+  {
+    "id": "G05",
+    "sentence": "It takes a hour to commute across the downtown area.",
+    "expected_categories": ["article_error"],
+    "note": "Silent 'h' in 'hour' creates a vowel sound requiring 'an' rather than 'a'."
+  },
+  {
+    "id": "G06",
+    "sentence": "The the local council plans to build a new public library.",
+    "expected_categories": ["word_order_error"],
+    "note": "Repeated consecutive word 'The the' (classified as word_order_error by rule engine)."
+  },
+  {
+    "id": "G07",
+    "sentence": "Reading books is the a great way to expand your vocabulary.",
+    "expected_categories": ["article_error"],
+    "note": "Duplicate adjacent articles 'the a'."
+  },
+  {
+    "id": "G08",
+    "sentence": "Technology can improves the quality of healthcare in rural villages.",
+    "expected_categories": ["tense_error"],
+    "note": "Modal 'can' followed by inflected verb 'improves' instead of base form 'improve'."
+  },
+  {
+    "id": "G09",
+    "sentence": "Last year, the ministry announces a new policy on solar energy.",
+    "expected_categories": ["tense_error"],
+    "note": "Past time marker 'Last year' paired with present tense verb 'announces'."
+  },
+  {
+    "id": "G10",
+    "sentence": "The researchers did not found any link between sugar and memory loss.",
+    "expected_categories": ["tense_error"],
+    "note": "Do-support 'did not' followed by past tense verb 'found' instead of base form 'find'."
+  },
+  {
+    "id": "G11",
+    "sentence": "Several city have invested heavily in electric bus fleets.",
+    "expected_categories": ["singular_plural_error"],
+    "note": "Plural quantifier 'Several' followed by singular noun 'city'."
+  },
+  {
+    "id": "G12",
+    "sentence": "Every employees must complete the annual safety training course.",
+    "expected_categories": ["singular_plural_error"],
+    "note": "Singular quantifier 'Every' followed by plural noun 'employees'."
+  },
+  {
+    "id": "G13",
+    "sentence": "Solar power is one of the solution to rising carbon emissions.",
+    "expected_categories": ["singular_plural_error"],
+    "note": "'one of the' should be followed by a plural noun ('solutions')."
+  },
+  {
+    "id": "G14",
+    "sentence": "In this essay, I will discuss about the benefits of remote work.",
+    "expected_categories": ["preposition_error"],
+    "note": "Transitive verb 'discuss' should not be followed by 'about'."
+  },
+  {
+    "id": "G15",
+    "sentence": "Economic growth depends in a well-educated and adaptable workforce.",
+    "expected_categories": ["preposition_error"],
+    "note": "Incorrect preposition in 'depends in'; should be 'depends on'."
+  },
+  {
+    "id": "G16",
+    "sentence": "Younger citizens are increasingly interested on sustainable fashion.",
+    "expected_categories": ["preposition_error"],
+    "note": "Incorrect preposition in 'interested on'; should be 'interested in'."
+  },
+  {
+    "id": "G17",
+    "sentence": "He always is willing to help his colleagues meet tight deadlines.",
+    "expected_categories": ["word_order_error"],
+    "note": "Frequency adverb 'always' placed before linking verb 'is'."
+  },
+  {
+    "id": "G18",
+    "sentence": "The new metro station is very much convenient for daily commuters.",
+    "expected_categories": ["word_order_error"],
+    "note": "Incorrect adverbial phrase 'very much' directly before adjective 'convenient'."
+  },
+  {
+    "id": "G19",
+    "sentence": "Because of the severe traffic congestion across the entire downtown district.",
+    "expected_categories": ["sentence_structure_error"],
+    "note": "Sentence fragment lacking a main finite verb."
+  },
+  {
+    "id": "G20",
+    "sentence": "Although renewable energy offers clear long-term environmental benefits and steadily declining installation costs.",
+    "expected_categories": ["sentence_structure_error"],
+    "note": "Subordinate clause standing alone as a sentence fragment."
+  },
+  {
+    "id": "G21",
+    "sentence": "Urban populations continue to expand rapidly across developing regions and municipal authorities struggle to supply affordable housing, residents frequently commute over two hours each day to reach affordable districts, public transit networks remain overcrowded during peak morning hours, and air pollution worsens substantially.",
+    "expected_categories": ["sentence_structure_error"],
+    "note": "Run-on / comma-splice sentence exceeding 45 words with multiple independent clauses."
+  },
+  {
+    "id": "G22",
+    "sentence": "Education plays an essential role in economic development , especially in rural regions.",
+    "expected_categories": ["punctuation_error"],
+    "note": "Extra space before comma."
+  },
+  {
+    "id": "G23",
+    "sentence": "Governments should invest more in public parks and green spaces..",
+    "expected_categories": ["punctuation_error"],
+    "note": "Double period at the end of sentence."
+  },
+  {
+    "id": "G24",
+    "sentence": "renewable energy reduces our dependence on fossil fuels",
+    "expected_categories": ["punctuation_error"],
+    "note": "Lowercase sentence start and missing terminal punctuation."
+  },
+  {
+    "id": "G25",
+    "sentence": "Public transport reduces traffic congestion and lowers carbon emissions in major cities.",
+    "expected_categories": [],
+    "note": "Clean academic sentence (FP check)."
+  },
+  {
+    "id": "G26",
+    "sentence": "Although automation may displace some routine jobs, it also creates new opportunities in engineering.",
+    "expected_categories": [],
+    "note": "Clean complex sentence with subordinate clause (FP check)."
+  },
+  {
+    "id": "G27",
+    "sentence": "The chart illustrates a steady increase in solar power generation between 2010 and 2022.",
+    "expected_categories": [],
+    "note": "Clean Task 1 sentence with past date range and present reporting verb (FP check)."
+  },
+  {
+    "id": "G28",
+    "sentence": "An honest assessment of urban housing reveals that affordability remains a pressing issue.",
+    "expected_categories": [],
+    "note": "Clean sentence testing silent 'h' exception 'An honest' (FP check)."
+  },
+  {
+    "id": "G29",
+    "sentence": "Many university graduates seek flexible employment options rather than traditional office roles.",
+    "expected_categories": [],
+    "note": "Clean sentence testing compound noun 'university graduates' after plural quantifier (FP check)."
+  },
+  {
+    "id": "G30",
+    "sentence": "Furthermore, investing in preventive healthcare significantly reduces long-term hospital expenditure.",
+    "expected_categories": [],
+    "note": "Clean sentence with discourse marker and uncountable noun 'expenditure' (FP check)."
+  },
+  {
+    "id": "G31",
+    "sentence": "Each student should receive constructive feedback to improve academic writing skills.",
+    "expected_categories": [],
+    "note": "Clean sentence with singular quantifier and uncountable noun 'feedback' (FP check)."
+  },
+  {
+    "id": "G32",
+    "sentence": "In conclusion, balanced policies that combine economic incentives with regulation yield the best outcomes.",
+    "expected_categories": [],
+    "note": "Clean concluding sentence with relative clause (FP check)."
+  }
+]
