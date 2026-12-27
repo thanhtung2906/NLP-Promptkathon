@@ -30,7 +30,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from backend.nlp.coherence import analyze_coherence
+from backend.nlp.coherence import analyze_coherence, encode_texts
 from backend.nlp.grammar import analyze_grammar
 from backend.nlp.lexical import analyze_lexical
 from backend.nlp.preprocess import preprocess_text
@@ -51,6 +51,7 @@ from backend.nlp.task_response import analyze_task_response
 RANDOM_STATE = 42
 EVAL_DIR = Path(__file__).resolve().parent
 ESSAYS_PATH = EVAL_DIR / "dataset" / "essays.json"
+REAL_ESSAYS_PATH = EVAL_DIR / "dataset" / "real_ielts_essays.json"
 GRAMMAR_PATH = EVAL_DIR / "dataset" / "grammar_benchmark.json"
 RESULTS_PATH = EVAL_DIR / "results.json"
 
@@ -265,6 +266,7 @@ def _run_nested_group_cv(
 def run_experiment_2_3_4(
     essays: list[dict[str, Any]],
     tfidf_only: bool = False,
+    save_model: bool = True,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     primary_method = "tfidf" if tfidf_only else "sbert"
 
@@ -326,7 +328,17 @@ def run_experiment_2_3_4(
     y_crit = {c: np.asarray(y_crit_lists[c], dtype=np.float64) for c in CRITERIA}
     group_arr = np.asarray(groups)
 
-    # Experiment 2: 4-Criterion Prediction + Overall Aggregation (GroupKFold n_splits=4 on author_id).
+    # Batch-encode full essays with Sentence-BERT for Hybrid Fusion (47 NLP features + 384-d SBERT)
+    essay_texts = [rec["essay"] for rec in essays]
+    X_hybrid: np.ndarray | None = None
+    emb_dim = 0
+    if not tfidf_only:
+        essay_embs, emb_label = encode_texts(essay_texts, method="sbert")
+        if "sentence-bert" in emb_label and essay_embs.ndim == 2 and essay_embs.shape[0] == len(essays):
+            emb_dim = int(essay_embs.shape[1])
+            X_hybrid = np.hstack([X, essay_embs.astype(np.float64)])
+
+    # Experiment 2: 4-Criterion Prediction + Overall Aggregation (GroupKFold n_splits=4).
     exp2_models: dict[str, dict[str, float]] = {
         "rule_based": _regression_metrics(y_overall, np.asarray(rule_overall_preds, dtype=np.float64))
     }
@@ -343,43 +355,96 @@ def run_experiment_2_3_4(
         exp2_models[name] = ov_m
         per_criterion_by_model[name] = crit_m
 
-    # Unbiased Nested GroupKFold CV (model selection inside training fold)
-    nested_cv = _run_nested_group_cv(X, y_crit, y_overall, group_arr, ml_names)
+    # Evaluate Hybrid Fusion models (47 NLP features + 384-d SBERT essay embedding)
+    hybrid_candidates: list[str] = []
+    hybrid_specs: dict[str, Any] = {}
+    if X_hybrid is not None:
+        from sklearn.linear_model import Ridge as _Ridge
+        from sklearn.pipeline import make_pipeline as _pipe
+        from sklearn.preprocessing import StandardScaler as _Scaler
+        from sklearn.svm import SVR as _SVR
 
-    # Select best ML estimator for deployment artifact (4 independent criterion models)
-    best_name = max(ml_names, key=lambda n: (exp2_models[n]["qwk"], -exp2_models[n]["rmse"]))
-    criterion_models = train_criterion_models(X, y_crit, estimator_name=best_name, random_state=RANDOM_STATE)
+        def _eval_custom_hybrid(factory):
+            gkf = GroupKFold(n_splits=4)
+            oof_c = {c: np.zeros(len(y_overall), dtype=np.float64) for c in CRITERIA}
+            for tr_i, te_i in gkf.split(X_hybrid, y_overall, group_arr):
+                for c in CRITERIA:
+                    m = factory()
+                    m.fit(X_hybrid[tr_i], y_crit[c][tr_i])
+                    oof_c[c][te_i] = m.predict(X_hybrid[te_i])
+            return _regression_metrics(y_overall, _aggregate_overall(oof_c)), {
+                c: _regression_metrics(y_crit[c], oof_c[c]) for c in CRITERIA
+            }
 
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(
-        {
-            "criterion_models": criterion_models,
-            "feature_names": list(FEATURE_NAMES),
-            "model_name": best_name,
-            "model_version": "band-model-v2",
-            "cv_metrics": exp2_models[best_name],
-            "per_criterion_cv": per_criterion_by_model[best_name],
-            "nested_cv": nested_cv,
-            "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
-        },
-        MODEL_PATH,
+        hybrid_specs = {
+            "ridge_hybrid": lambda: _pipe(_Scaler(), _Ridge(alpha=150.0)),
+            "svr_hybrid": lambda: _pipe(_Scaler(), _SVR(kernel="rbf", C=2.0)),
+        }
+        for hname, hfactory in hybrid_specs.items():
+            ov_m, crit_m = _eval_custom_hybrid(hfactory)
+            exp2_models[hname] = ov_m
+            per_criterion_by_model[hname] = crit_m
+            hybrid_candidates.append(hname)
+
+    # Unbiased Nested GroupKFold CV (selection strictly inside training fold)
+    nested_cands = ["ridge", "svr", "random_forest"]
+    nested_cv = _run_nested_group_cv(X, y_crit, y_overall, group_arr, nested_cands)
+
+    # Select best ML model across 47-feature AND 431-feature Hybrid candidates
+    all_ml_names = ml_names + hybrid_candidates
+    best_name = max(all_ml_names, key=lambda n: (exp2_models[n]["qwk"], -exp2_models[n]["rmse"]))
+    uses_hybrid = best_name in hybrid_specs and X_hybrid is not None
+    model_version = (
+        f"band-model-v4-hybrid{len(essays)}"
+        if uses_hybrid
+        else (f"band-model-v3-real{len(essays)}" if len(essays) >= 100 else "band-model-v2")
     )
+
+    if save_model:
+        if uses_hybrid:
+            criterion_models = {}
+            for c in CRITERIA:
+                m = hybrid_specs[best_name]()
+                m.fit(X_hybrid, y_crit[c])
+                criterion_models[c] = m
+        else:
+            criterion_models = train_criterion_models(X, y_crit, estimator_name=best_name, random_state=RANDOM_STATE)
+        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(
+            {
+                "criterion_models": criterion_models,
+                "feature_names": list(FEATURE_NAMES),
+                "uses_essay_embedding": uses_hybrid,
+                "embedding_dim": emb_dim if uses_hybrid else 0,
+                "model_name": best_name,
+                "model_version": model_version,
+                "training_size": len(essays),
+                "cv_metrics": exp2_models[best_name],
+                "per_criterion_cv": per_criterion_by_model[best_name],
+                "nested_cv": nested_cv,
+                "cv_scheme": "GroupKFold(n_splits=4, group=prompt_or_author)",
+            },
+            MODEL_PATH,
+        )
 
     exp2_result = {
         "dataset_size": len(essays),
-        "unique_authors": len(set(groups)),
-        "feature_count": len(FEATURE_NAMES),
-        "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+        "unique_groups": len(set(groups)),
+        "feature_count": len(FEATURE_NAMES) + (emb_dim if uses_hybrid else 0),
+        "handcrafted_feature_count": len(FEATURE_NAMES),
+        "uses_essay_embedding": uses_hybrid,
+        "cv_scheme": "GroupKFold(n_splits=4, group=prompt_or_author)",
         "aggregation": "Independent 4-criterion prediction -> IELTS 0.5 rounded mean",
         "models": exp2_models,
         "per_criterion": per_criterion_by_model,
         "nested_cv": nested_cv,
         "best_ml_model": best_name,
-        "model_version": "band-model-v2",
+        "model_version": model_version,
         "saved_model_path": str(MODEL_PATH),
     }
 
-    # Experiment 4: 6-Stage Ablation Study (using best ML estimator)
+    # Experiment 4: Ablation Study (A-F on handcrafted/SBERT similarity + G on Hybrid 384-d SBERT)
+    ablation_est = best_name if best_name in ml_names else "ridge"
     feat_idx = {name: i for i, name in enumerate(FEATURE_NAMES)}
     ablation_configs: list[tuple[str, str, list[str], np.ndarray]] = [
         ("A", "Lexical only", list(FEATURE_GROUPS["lexical"]), X_tfidf),
@@ -402,13 +467,13 @@ def run_experiment_2_3_4(
             X_tfidf,
         ),
         ("E", "D + Task Response (TF-IDF)", list(FEATURE_NAMES), X_tfidf),
-        ("F", "Full Hybrid + Transformer (SBERT)", list(FEATURE_NAMES), X),
+        ("F", "Full NLP + SBERT Similarity", list(FEATURE_NAMES), X),
     ]
     ablation_results: list[dict[str, Any]] = []
     for code, desc, cols, mat in ablation_configs:
         col_indices = [feat_idx[c] for c in cols]
         ov_m, _ = _evaluate_four_criteria_cv(
-            mat[:, col_indices], y_crit, y_overall, group_arr, best_name, n_splits=4
+            mat[:, col_indices], y_crit, y_overall, group_arr, ablation_est, n_splits=4
         )
         ablation_results.append(
             {
@@ -418,9 +483,18 @@ def run_experiment_2_3_4(
                 **ov_m,
             }
         )
+    if uses_hybrid:
+        ablation_results.append(
+            {
+                "config": "G",
+                "components": f"Full Hybrid + 384-d SBERT Embedding ({best_name})",
+                "feature_count": len(FEATURE_NAMES) + emb_dim,
+                **exp2_models[best_name],
+            }
+        )
     exp4_result = {
-        "estimator": best_name,
-        "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+        "estimator": ablation_est,
+        "cv_scheme": "GroupKFold(n_splits=4, group=prompt_or_author)",
         "stages": ablation_results,
     }
 
@@ -537,16 +611,31 @@ def main() -> None:
         action="store_true",
         help="Skip Sentence-BERT and run with TF-IDF embeddings only (fast offline mode).",
     )
+    parser.add_argument(
+        "--dataset",
+        choices=("real", "synthetic"),
+        default="real" if REAL_ESSAYS_PATH.exists() else "synthetic",
+        help="Choose real HuggingFace IELTS dataset (405 essays) or synthetic benchmark (24 essays).",
+    )
     args = parser.parse_args()
 
-    essays = json.loads(ESSAYS_PATH.read_text(encoding="utf-8"))
+    essays_file = REAL_ESSAYS_PATH if args.dataset == "real" else ESSAYS_PATH
+    essays = json.loads(essays_file.read_text(encoding="utf-8"))
+    synthetic_essays = json.loads(ESSAYS_PATH.read_text(encoding="utf-8"))
     grammar_records = json.loads(GRAMMAR_PATH.read_text(encoding="utf-8"))
 
+    print(f"Running Band Prediction & Ablation on {args.dataset} dataset: {essays_file.name} ({len(essays)} essays)")
     exp1 = run_experiment_1_grammar(grammar_records)
-    exp2, exp3, exp4 = run_experiment_2_3_4(essays, tfidf_only=args.tfidf_only)
+    exp2, exp3_main, exp4 = run_experiment_2_3_4(essays, tfidf_only=args.tfidf_only, save_model=True)
+    if args.dataset == "real":
+        _, exp3, _ = run_experiment_2_3_4(synthetic_essays, tfidf_only=args.tfidf_only, save_model=False)
+    else:
+        exp3 = exp3_main
 
     results = {
         "random_state": RANDOM_STATE,
+        "dataset_mode": args.dataset,
+        "dataset_file": essays_file.name,
         "feature_count": len(FEATURE_NAMES),
         "feature_names": list(FEATURE_NAMES),
         "experiment_1_grammar": exp1,

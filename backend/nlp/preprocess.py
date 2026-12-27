@@ -25,10 +25,18 @@ class PreprocessedEssay:
 
 
 def clean_text(text: str) -> str:
-    """Normalize whitespace while preserving paragraph breaks."""
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    paragraphs = [re.sub(r"[ \t]+", " ", p).strip() for p in re.split(r"\n\s*\n", text)]
-    return "\n\n".join(p for p in paragraphs if p)
+    """Normalize whitespace while preserving paragraph breaks (handles both blank-line and single-newline paragraphs)."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not text:
+        return ""
+    blocks = [re.sub(r"[ \t]+", " ", p).strip() for p in re.split(r"\n\s*\n", text)]
+    blocks = [b for b in blocks if b]
+    # If pasted from Word/web with single '\n' between paragraphs, split when lines look like full paragraphs
+    if len(blocks) == 1 and "\n" in blocks[0]:
+        lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in blocks[0].split("\n") if ln.strip()]
+        if len(lines) >= 2 and (sum(len(ln) for ln in lines) / len(lines)) >= 80:
+            blocks = lines
+    return "\n\n".join(blocks)
 
 
 def preprocess_text(text: str) -> PreprocessedEssay:

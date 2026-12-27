@@ -1,5 +1,7 @@
 {
   "random_state": 42,
+  "dataset_mode": "real",
+  "dataset_file": "real_ielts_essays.json",
   "feature_count": 47,
   "feature_names": [
     "word_count",
@@ -244,215 +246,271 @@
     }
   },
   "experiment_2_band_prediction": {
-    "dataset_size": 24,
-    "unique_authors": 12,
+    "dataset_size": 1000,
+    "unique_groups": 898,
     "feature_count": 47,
-    "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+    "handcrafted_feature_count": 47,
+    "uses_essay_embedding": false,
+    "cv_scheme": "GroupKFold(n_splits=4, group=prompt_or_author)",
     "aggregation": "Independent 4-criterion prediction -> IELTS 0.5 rounded mean",
     "models": {
       "rule_based": {
-        "mae": 0.8958,
-        "rmse": 1.0753,
-        "qwk": 0.5205
+        "mae": 1.34,
+        "rmse": 1.6177,
+        "qwk": 0.1488
       },
       "linear_regression": {
-        "mae": 1.3333,
-        "rmse": 1.6457,
-        "qwk": 0.4568
+        "mae": 1.003,
+        "rmse": 1.2347,
+        "qwk": 0.4485
       },
       "ridge": {
-        "mae": 0.6667,
-        "rmse": 0.8416,
-        "qwk": 0.7792
+        "mae": 0.9905,
+        "rmse": 1.2238,
+        "qwk": 0.4527
       },
       "random_forest": {
-        "mae": 0.7292,
-        "rmse": 0.8956,
-        "qwk": 0.707
+        "mae": 0.9755,
+        "rmse": 1.2078,
+        "qwk": 0.4472
       },
       "gradient_boosting": {
-        "mae": 0.6458,
-        "rmse": 0.784,
-        "qwk": 0.8182
+        "mae": 0.9865,
+        "rmse": 1.2169,
+        "qwk": 0.4266
       },
       "svr": {
-        "mae": 1.0,
-        "rmse": 1.1815,
-        "qwk": 0.39
+        "mae": 0.974,
+        "rmse": 1.226,
+        "qwk": 0.4676
+      },
+      "ridge_hybrid": {
+        "mae": 1.0165,
+        "rmse": 1.2735,
+        "qwk": 0.448
+      },
+      "svr_hybrid": {
+        "mae": 1.0245,
+        "rmse": 1.2493,
+        "qwk": 0.4084
       }
     },
     "per_criterion": {
       "rule_based": {
         "task_response": {
-          "mae": 1.0833,
-          "rmse": 1.2332,
-          "qwk": 0.5982
+          "mae": 1.557,
+          "rmse": 1.8518,
+          "qwk": 0.0059
         },
         "coherence_cohesion": {
-          "mae": 0.9167,
-          "rmse": 1.1087,
-          "qwk": 0.41
+          "mae": 1.4975,
+          "rmse": 1.7443,
+          "qwk": 0.0462
         },
         "lexical_resource": {
-          "mae": 0.9375,
-          "rmse": 1.1502,
-          "qwk": 0.4848
+          "mae": 1.452,
+          "rmse": 1.7229,
+          "qwk": 0.2567
         },
         "grammatical_range": {
-          "mae": 0.875,
-          "rmse": 1.0206,
-          "qwk": 0.6154
+          "mae": 1.76,
+          "rmse": 2.0895,
+          "qwk": 0.1658
         }
       },
       "linear_regression": {
         "task_response": {
-          "mae": 1.8958,
-          "rmse": 2.58,
-          "qwk": 0.0371
+          "mae": 0.8045,
+          "rmse": 1.0983,
+          "qwk": 0.4405
         },
         "coherence_cohesion": {
-          "mae": 1.1875,
-          "rmse": 1.3957,
-          "qwk": 0.534
+          "mae": 0.743,
+          "rmse": 1.0196,
+          "qwk": 0.4582
         },
         "lexical_resource": {
-          "mae": 1.2917,
-          "rmse": 1.5411,
-          "qwk": 0.5644
+          "mae": 1.3335,
+          "rmse": 1.5913,
+          "qwk": 0.3955
         },
         "grammatical_range": {
-          "mae": 1.2917,
-          "rmse": 1.5478,
-          "qwk": 0.5474
+          "mae": 1.574,
+          "rmse": 1.8507,
+          "qwk": 0.3927
         }
       },
       "ridge": {
         "task_response": {
-          "mae": 1.0208,
-          "rmse": 1.4825,
-          "qwk": 0.57
+          "mae": 0.7865,
+          "rmse": 1.0878,
+          "qwk": 0.4444
         },
         "coherence_cohesion": {
-          "mae": 0.5833,
-          "rmse": 0.7906,
-          "qwk": 0.7897
+          "mae": 0.741,
+          "rmse": 1.0203,
+          "qwk": 0.4484
         },
         "lexical_resource": {
-          "mae": 0.7292,
-          "rmse": 0.872,
-          "qwk": 0.8035
+          "mae": 1.3265,
+          "rmse": 1.5782,
+          "qwk": 0.3988
         },
         "grammatical_range": {
-          "mae": 0.6875,
-          "rmse": 0.8478,
-          "qwk": 0.8023
+          "mae": 1.564,
+          "rmse": 1.8353,
+          "qwk": 0.3934
         }
       },
       "random_forest": {
         "task_response": {
-          "mae": 1.0833,
-          "rmse": 1.5138,
-          "qwk": 0.519
+          "mae": 0.773,
+          "rmse": 1.0824,
+          "qwk": 0.4299
         },
         "coherence_cohesion": {
-          "mae": 0.6458,
-          "rmse": 0.8354,
-          "qwk": 0.7042
+          "mae": 0.7595,
+          "rmse": 1.0501,
+          "qwk": 0.3792
         },
         "lexical_resource": {
-          "mae": 0.7083,
-          "rmse": 0.9014,
-          "qwk": 0.7406
+          "mae": 1.3015,
+          "rmse": 1.5564,
+          "qwk": 0.3952
         },
         "grammatical_range": {
-          "mae": 0.6042,
-          "rmse": 0.7971,
-          "qwk": 0.7766
+          "mae": 1.5155,
+          "rmse": 1.8033,
+          "qwk": 0.408
         }
       },
       "gradient_boosting": {
         "task_response": {
-          "mae": 1.2083,
-          "rmse": 1.6833,
-          "qwk": 0.4788
+          "mae": 0.778,
+          "rmse": 1.0787,
+          "qwk": 0.4227
         },
         "coherence_cohesion": {
-          "mae": 0.4792,
-          "rmse": 0.6038,
-          "qwk": 0.8757
+          "mae": 0.7485,
+          "rmse": 1.0348,
+          "qwk": 0.3978
         },
         "lexical_resource": {
-          "mae": 0.7292,
-          "rmse": 0.9298,
-          "qwk": 0.7824
+          "mae": 1.301,
+          "rmse": 1.5452,
+          "qwk": 0.3927
         },
         "grammatical_range": {
-          "mae": 0.6458,
-          "rmse": 0.8354,
-          "qwk": 0.8058
+          "mae": 1.5435,
+          "rmse": 1.8187,
+          "qwk": 0.3876
         }
       },
       "svr": {
         "task_response": {
-          "mae": 1.2292,
-          "rmse": 1.6425,
-          "qwk": 0.2505
+          "mae": 0.7915,
+          "rmse": 1.0937,
+          "qwk": 0.4255
         },
         "coherence_cohesion": {
-          "mae": 0.8125,
-          "rmse": 1.0155,
-          "qwk": 0.4979
+          "mae": 0.741,
+          "rmse": 1.0414,
+          "qwk": 0.4052
         },
         "lexical_resource": {
-          "mae": 0.9792,
-          "rmse": 1.1319,
-          "qwk": 0.4721
+          "mae": 1.3025,
+          "rmse": 1.5957,
+          "qwk": 0.418
         },
         "grammatical_range": {
-          "mae": 1.0625,
-          "rmse": 1.2033,
-          "qwk": 0.395
+          "mae": 1.5145,
+          "rmse": 1.8626,
+          "qwk": 0.4211
+        }
+      },
+      "ridge_hybrid": {
+        "task_response": {
+          "mae": 0.8535,
+          "rmse": 1.1479,
+          "qwk": 0.4324
+        },
+        "coherence_cohesion": {
+          "mae": 0.8235,
+          "rmse": 1.0926,
+          "qwk": 0.3756
+        },
+        "lexical_resource": {
+          "mae": 1.327,
+          "rmse": 1.6251,
+          "qwk": 0.4174
+        },
+        "grammatical_range": {
+          "mae": 1.5655,
+          "rmse": 1.8894,
+          "qwk": 0.4163
+        }
+      },
+      "svr_hybrid": {
+        "task_response": {
+          "mae": 0.7995,
+          "rmse": 1.115,
+          "qwk": 0.3833
+        },
+        "coherence_cohesion": {
+          "mae": 0.7795,
+          "rmse": 1.0681,
+          "qwk": 0.3286
+        },
+        "lexical_resource": {
+          "mae": 1.3355,
+          "rmse": 1.5996,
+          "qwk": 0.3712
+        },
+        "grammatical_range": {
+          "mae": 1.592,
+          "rmse": 1.8657,
+          "qwk": 0.3674
         }
       }
     },
     "nested_cv": {
       "scheme": "Nested GroupKFold (outer=4, inner=3, group=author_id)",
       "selected_models_per_fold": [
-        "ridge",
-        "ridge",
-        "ridge",
-        "ridge"
+        "svr",
+        "svr",
+        "random_forest",
+        "svr"
       ],
       "overall": {
-        "mae": 0.6667,
-        "rmse": 0.8416,
-        "qwk": 0.7792
+        "mae": 0.9815,
+        "rmse": 1.232,
+        "qwk": 0.4548
       },
       "per_criterion": {
         "task_response": {
-          "mae": 1.0208,
-          "rmse": 1.4825,
-          "qwk": 0.57
+          "mae": 0.783,
+          "rmse": 1.0824,
+          "qwk": 0.435
         },
         "coherence_cohesion": {
-          "mae": 0.5833,
-          "rmse": 0.7906,
-          "qwk": 0.7897
+          "mae": 0.752,
+          "rmse": 1.0531,
+          "qwk": 0.3811
         },
         "lexical_resource": {
-          "mae": 0.7292,
-          "rmse": 0.872,
-          "qwk": 0.8035
+          "mae": 1.3055,
+          "rmse": 1.6013,
+          "qwk": 0.4053
         },
         "grammatical_range": {
-          "mae": 0.6875,
-          "rmse": 0.8478,
-          "qwk": 0.8023
+          "mae": 1.519,
+          "rmse": 1.8573,
+          "qwk": 0.413
         }
       }
     },
-    "best_ml_model": "gradient_boosting",
-    "model_version": "band-model-v2",
+    "best_ml_model": "svr",
+    "model_version": "band-model-v3-real1000",
     "saved_model_path": "/home/xuanthu/Data/NLP/ielts-writing-analyzer/backend/data/band_model.joblib"
   },
   "experiment_3_semantic_relevance": {
@@ -477,56 +535,56 @@
     }
   },
   "experiment_4_ablation": {
-    "estimator": "gradient_boosting",
-    "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+    "estimator": "svr",
+    "cv_scheme": "GroupKFold(n_splits=4, group=prompt_or_author)",
     "stages": [
       {
         "config": "A",
         "components": "Lexical only",
         "feature_count": 11,
-        "mae": 0.5417,
-        "rmse": 0.75,
-        "qwk": 0.8476
+        "mae": 1.094,
+        "rmse": 1.3528,
+        "qwk": 0.3391
       },
       {
         "config": "B",
         "components": "Lexical + Grammar",
         "feature_count": 14,
-        "mae": 0.4792,
-        "rmse": 0.6997,
-        "qwk": 0.8586
+        "mae": 0.9715,
+        "rmse": 1.2382,
+        "qwk": 0.4786
       },
       {
         "config": "C",
         "components": "Lexical + Grammar + Syntax (T-unit/Clause)",
         "feature_count": 27,
-        "mae": 0.5208,
-        "rmse": 0.7569,
-        "qwk": 0.8375
+        "mae": 0.98,
+        "rmse": 1.25,
+        "qwk": 0.46
       },
       {
         "config": "D",
         "components": "C + Coherence (TF-IDF)",
         "feature_count": 39,
-        "mae": 0.6042,
-        "rmse": 0.7706,
-        "qwk": 0.8329
+        "mae": 0.9715,
+        "rmse": 1.2295,
+        "qwk": 0.476
       },
       {
         "config": "E",
         "components": "D + Task Response (TF-IDF)",
         "feature_count": 47,
-        "mae": 0.6667,
-        "rmse": 0.878,
-        "qwk": 0.7692
+        "mae": 0.964,
+        "rmse": 1.2192,
+        "qwk": 0.4782
       },
       {
         "config": "F",
-        "components": "Full Hybrid + Transformer (SBERT)",
+        "components": "Full NLP + SBERT Similarity",
         "feature_count": 47,
-        "mae": 0.6458,
-        "rmse": 0.784,
-        "qwk": 0.8182
+        "mae": 0.974,
+        "rmse": 1.226,
+        "qwk": 0.4676
       }
     ]
   }

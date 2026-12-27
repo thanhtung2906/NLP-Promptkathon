@@ -366,9 +366,18 @@ def test_sprint1_research_invariants():
     feats = extract_features(lex, gram, syn, coh, tr1)
     assert set(feats.keys()) == set(FEATURE_NAMES)
 
-    # 4. If ML v2 model exists, verify Overall == IELTS rounded mean of its 4 criterion predictions
+    # 4. Single-newline paragraphs (pasted from Word/web) must split into separate paragraphs
+    single_nl_essay = (
+        "In recent years working and studying simultaneously has become an important and widely debated issue for university learners.\n"
+        "On the one hand, part-time employment builds financial independence, practical workplace skills, and stronger time management habits.\n"
+        "On the other hand, excessive working hours may reduce academic focus and leave less time for independent research and revision.\n"
+        "In conclusion, balancing modest work hours with study obligations can bring lasting personal and professional advantages."
+    )
+    assert len(preprocess_text(single_nl_essay).paragraphs) == 4
+
+    # 5. If ML v2/v3 model exists, verify Overall == IELTS rounded mean of its 4 criterion predictions
     ml_pred = predict_band(lex, gram, syn, coh, tr1, scoring_mode="ml")
-    if ml_pred.scoring_mode == "ml" and ml_pred.model_version == "band-model-v2":
+    if ml_pred.scoring_mode == "ml" and ml_pred.model_version.startswith("band-model-v"):
         sc = ml_pred.scores
         assert sc.overall == round_ielts_band(
             (sc.task_response + sc.coherence_cohesion + sc.lexical_resource + sc.grammatical_range) / 4.0

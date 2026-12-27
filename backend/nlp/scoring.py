@@ -14,6 +14,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 
+from backend.nlp.coherence import encode_texts
 from backend.schemas import (
     BandPredictionResult,
     CoherenceResult,
@@ -92,7 +93,8 @@ def extract_features(
         "unique_words": float(lexical.unique_words),
         "academic_word_ratio": float(lexical.academic_word_ratio),
         "ttr": float(lexical.ttr),
-        "mtld": float(lexical.mtld),
+        # Cap MTLD at 150 in ML feature vector to prevent extreme outlier collapse on zero-repetition Band 8+ essays
+        "mtld": round(min(float(lexical.mtld), 150.0), 2),
         "mattr": float(lexical.mattr),
         "hdd": float(lexical.hdd),
         "vocabulary_diversity": float(lexical.vocabulary_diversity),
@@ -496,6 +498,7 @@ def predict_band(
     coherence: CoherenceResult,
     task_response: TaskResponseResult,
     scoring_mode: str = "rule",
+    essay_text: str | None = None,
 ) -> BandPredictionResult:
     """Predict IELTS band scores using rule-based rubric or 4-criterion trained ML models."""
     scores = predict_band_rule_based(lexical, grammar, syntax, coherence, task_response)
@@ -509,6 +512,18 @@ def predict_band(
             feats = extract_features(lexical, grammar, syntax, coherence, task_response)
             feature_names = artifact.get("feature_names", FEATURE_NAMES) if isinstance(artifact, dict) else FEATURE_NAMES
             vec = np.asarray([[float(feats.get(name, 0.0)) for name in feature_names]], dtype=np.float64)
+
+            if isinstance(artifact, dict) and artifact.get("uses_essay_embedding"):
+                emb_dim = int(artifact.get("embedding_dim", 384))
+                if essay_text and essay_text.strip():
+                    embs, used_emb = encode_texts([essay_text], method="sbert")
+                    if "sentence-bert" in used_emb and embs.shape[1] == emb_dim:
+                        emb_vec = embs.astype(np.float64)
+                    else:
+                        emb_vec = np.zeros((1, emb_dim), dtype=np.float64)
+                else:
+                    emb_vec = np.zeros((1, emb_dim), dtype=np.float64)
+                vec = np.hstack([vec, emb_vec])
 
             if isinstance(artifact, dict) and "criterion_models" in artifact:
                 cmodels = artifact["criterion_models"]

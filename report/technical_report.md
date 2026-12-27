@@ -94,27 +94,29 @@ Số liệu dưới đây được đo trực tiếp bằng `PYTHONPATH=. python
 
 Nhận xét: Hệ thống luật tự xây dựng dựa trên POS Tagging và Dependency Parsing đạt **F1 = 0.8936** (vượt +22.7 điểm phần trăm so với baseline regex thuần) và giữ **Clean FPR = 0.0000** (không báo nhầm trên 8 câu sạch). Đạt F1 = 1.0000 trên 5 nhóm lỗi (`tense`, `singular_plural`, `preposition`, `word_order`, `punctuation`), còn nhóm `sentence_structure_error` khó nhất (F1 = 0.4000).
 
-### Bảng 5.2 — Thực nghiệm 2: Dự đoán độc lập 4 tiêu chí & tổng hợp Overall (`GroupKFold`, `n_splits=4` theo `author_id`, 47 đặc trưng gồm MATTR/HD-D, T-unit/Clause & SBERT)
-| Phương pháp | Overall MAE | Overall RMSE | Overall QWK |
-|---|---:|---:|---:|
-| `rule_based` | 0.8958 | 1.0753 | 0.5205 |
-| `linear_regression` | 1.3333 | 1.6457 | 0.4568 |
-| `ridge` (StandardScaler + L2) | 0.6667 | 0.8416 | 0.7792 |
-| `random_forest` | 0.7292 | 0.8956 | 0.7070 |
-| `gradient_boosting` **(Best OOF)** | **0.6458** | **0.7840** | **0.8182** |
-| `svr` (StandardScaler + RBF) | 1.0000 | 1.1815 | 0.3900 |
+### Bảng 5.2 — Thực nghiệm 2: Dự đoán độc lập 4 tiêu chí & tổng hợp Overall trên **1.000 bài IELTS thật** (`ndtran0101/writing9-ielts-essays`, cân bằng 100 bài/mức từ Band 4.0 → 8.5, `GroupKFold n_splits=4` theo nhóm đề)
+| Phương pháp | Số đặc trưng | Overall MAE | Overall RMSE | Overall QWK |
+|---|---:|---:|---:|---:|
+| `rule_based` | 47 | 1.3400 | 1.6177 | 0.1488 |
+| `linear_regression` | 47 | 1.0030 | 1.2347 | 0.4485 |
+| `ridge` (StandardScaler + L2) | 47 | 0.9905 | 1.2238 | 0.4527 |
+| `random_forest` | 47 | 0.9755 | **1.2078** | 0.4472 |
+| `gradient_boosting` | 47 | 0.9865 | 1.2169 | 0.4266 |
+| `svr` (StandardScaler + RBF) **(Best ML)** | 47 | **0.9740** | 1.2260 | **0.4676** |
+| `ridge_hybrid` (47 NLP + 384 SBERT) | 431 | 1.0165 | 1.2735 | 0.4480 |
+| `svr_hybrid` (47 NLP + 384 SBERT) | 431 | 1.0245 | 1.2493 | 0.4084 |
 
-#### Đánh giá riêng từng tiêu chí (`gradient_boosting`, `band-model-v2`)
+#### Đánh giá riêng từng tiêu chí (`svr`, `band-model-v3-real1000`, 1.000 bài thật)
 | Tiêu chí IELTS | MAE | RMSE | QWK |
 |---|---:|---:|---:|
-| `task_response` | 1.2083 | 1.6833 | 0.4788 |
-| `coherence_cohesion` | **0.4792** | **0.6038** | **0.8757** |
-| `lexical_resource` | 0.7292 | 0.9298 | 0.7824 |
-| `grammatical_range` | 0.6458 | 0.8354 | 0.8058 |
+| `task_response` | 0.7915 | 1.0937 | **0.4255** |
+| `coherence_cohesion` | **0.7410** | **1.0414** | 0.4052 |
+| `lexical_resource` | 1.3025 | 1.5957 | 0.4180 |
+| `grammatical_range` | 1.5145 | 1.8626 | 0.4211 |
 
-**Nested GroupKFold CV không thiên lệch (`outer=4, inner=3`, chọn mô hình bên trong training fold):** MAE = **0.6667**, RMSE = **0.8416**, QWK = **0.7792** (mô hình được chọn ở cả 4 outer folds là `ridge`). Kết quả này minh họa rõ hiện tượng *selection bias* nhẹ khi so sánh chọn trên OOF (`0.8182`) với đánh giá lồng nhau (`0.7792`), đồng thời chỉ ra `task_response` (QWK `0.4788`) là tiêu chí cần ưu tiên mở rộng dữ liệu và nghiên cứu NLI / Argument Mining tiếp theo.
+**Nested GroupKFold CV không thiên lệch (`outer=4, inner=3`):** MAE = **0.9815**, RMSE = **1.2320**, QWK = **0.4548** (`svr` thắng 3/4 outer folds). Trên 1.000 bài thật, `svr` (47 đặc trưng ngôn ngữ) vượt trội hơn 3 lần `rule_based` (`0.1488`) và cũng vượt việc ghép thô 384 chiều embedding chủ đề (`ridge_hybrid` `0.4480`, `svr_hybrid` `0.4084`) — minh chứng thực nghiệm rõ ràng rằng *mô hình phức tạp nhiều chiều hơn không mặc định tốt hơn* khi chưa fine-tune embedding riêng cho tác vụ chấm bài.
 
-### Bảng 5.3 — Thực nghiệm 3: Đo độ tương đồng ngữ nghĩa (Đề bài – Bài luận)
+### Bảng 5.3 — Thực nghiệm 3: Đo độ tương đồng ngữ nghĩa (Đề bài – Bài luận, trên tập 24 bài có nhãn off-topic)
 | Phương pháp | Mean On-Topic | Mean Off-Topic | Separation Margin | Accuracy (@0.30) |
 |---|---:|---:|---:|---:|
 | TF-IDF Cosine | 0.1335 | 0.0239 | 0.1096 | 0.0833 |
@@ -122,17 +124,17 @@ Nhận xét: Hệ thống luật tự xây dựng dựa trên POS Tagging và De
 
 Nhận xét: **Sentence-BERT (`all-MiniLM-L6-v2`)** vượt trội rõ rệt so với TF-IDF: biên tách biệt giữa bài đúng đề (`0.6859`) và bài lạc đề (`0.1745`) đạt **0.5114** (rộng gấp ~4.7 lần TF-IDF), giúp phân loại đúng **100% (24/24 bài)** ở ngưỡng `0.30`, trong khi TF-IDF bị thấp điểm khi thí sinh diễn đạt lại (paraphrase) đề bài bằng từ đồng nghĩa.
 
-### Bảng 5.4 — Thực nghiệm 4: Ablation Study 6 cấu hình (`gradient_boosting`, `GroupKFold`)
+### Bảng 5.4 — Thực nghiệm 4: Ablation Study 6 cấu hình trên **1.000 bài IELTS thật** (`svr`, `GroupKFold`)
 | Cấu hình | Thành phần đặc trưng | Số đặc trưng | MAE | RMSE | QWK |
 |---|---|---:|---:|---:|---:|
-| A | Lexical only (AWL, TTR, MTLD, MATTR, HD-D...) | 11 | 0.5417 | 0.7500 | 0.8476 |
-| B | Lexical + Grammar | 14 | **0.4792** | **0.6997** | **0.8586** |
-| C | B + Syntax (Clause & T-unit: MLT, MLC, C/T, DC/C) | 27 | 0.5208 | 0.7569 | 0.8375 |
-| D | C + Coherence (TF-IDF) | 39 | 0.6042 | 0.7706 | 0.8329 |
-| E | D + Task Response (TF-IDF) | 47 | 0.6667 | 0.8780 | 0.7692 |
-| F | Full Hybrid + Transformer (SBERT) | 47 | 0.6458 | 0.7840 | 0.8182 |
+| A | Lexical only (AWL, TTR, MTLD, MATTR, HD-D...) | 11 | 1.0940 | 1.3528 | 0.3391 |
+| B | Lexical + Grammar | 14 | 0.9715 | 1.2382 | **0.4786** |
+| C | B + Syntax (Clause & T-unit: MLT, MLC, C/T, DC/C) | 27 | 0.9800 | 1.2500 | 0.4600 |
+| D | C + Coherence (TF-IDF) | 39 | 0.9715 | 1.2295 | 0.4760 |
+| E | D + Task Response (TF-IDF) | 47 | **0.9640** | **1.2192** | 0.4782 |
+| F | Full NLP + SBERT Similarity | 47 | 0.9740 | 1.2260 | 0.4676 |
 
-Nhận xét nghiên cứu: (1) Thay TF-IDF bằng **Sentence-BERT** (E → F) giúp QWK tăng **+0.0490** (`0.7692` → `0.8182`) và giảm RMSE **-0.0940** (`0.8780` → `0.7840`); (2) Trên tập mẫu nhỏ `N = 24` (18 bài/fold), tăng từ 14 lên 47 đặc trưng gây nhiễu chiều (*curse of dimensionality*), củng cố kết luận của kế hoạch nghiên cứu rằng bước tiếp theo quan trọng nhất là **mở rộng tập dữ liệu thực có nhãn từ người chấm** (500–2.000 bài) trước khi bổ sung thêm mô hình nặng.
+Nhận xét nghiên cứu: Trên tập **1.000 bài thật**, hai nhóm đặc trưng đóng góp mạnh nhất cho QWK là **Lexical + Grammar** (A → B tăng mạnh **+0.1395 QWK**, giảm MAE `-0.1225`) và **Task Response + Coherence** (E đạt MAE thấp nhất **0.9640**, RMSE thấp nhất **1.2192**). Kết quả cũng cho thấy để vượt ngưỡng QWK > 0.65 trên dữ liệu thật cần bổ sung bộ phát hiện lỗi ngữ pháp sâu hơn (GEC/LanguageTool) vì `grammatical_range` hiện vẫn có MAE cao nhất (`1.5145`).
 
 ---
 

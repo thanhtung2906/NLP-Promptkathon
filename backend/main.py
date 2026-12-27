@@ -280,6 +280,7 @@ def analyze_essay(request: AnalyzeRequest) -> AnalyzeResponse:
         coherence,
         task_response,
         scoring_mode=request.scoring_mode,
+        essay_text=preprocessed.cleaned_text,
     )
     response = AnalyzeResponse(
         task_type=request.task_type,
