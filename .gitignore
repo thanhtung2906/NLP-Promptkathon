@@ -8,6 +8,7 @@ venv/
 
 # Runtime DB & local artifacts
 backend/data/history.db
+backend/data/uploads/
 
 # Node / Frontend build deps
 frontend/node_modules/

@@ -1,9 +1,5 @@
 import { useMemo, useState } from 'react';
 
-/**
- * Safely splits essay text into plain and highlighted segments,
- * clamping out-of-bounds spans and merging overlapping grammar errors.
- */
 function buildSegments(text, errors) {
   if (!text) return [];
   const len = text.length;
@@ -63,10 +59,11 @@ function buildSegments(text, errors) {
   return segments;
 }
 
-export default function AnnotatedEssay({ essay, errors }) {
+export default function AnnotatedEssay({ essay, errors, wordCount }) {
   const segments = useMemo(() => buildSegments(essay, errors), [essay, errors]);
   const [selectedKey, setSelectedKey] = useState(null);
   const [hoveredKey, setHoveredKey] = useState(null);
+  const [showFixes, setShowFixes] = useState(false);
 
   const activeKey = hoveredKey ?? selectedKey;
   const activeSegment = useMemo(
@@ -74,33 +71,72 @@ export default function AnnotatedEssay({ essay, errors }) {
     [segments, activeKey]
   );
 
+  const issueCount = errors?.length || 0;
+
   return (
-    <section className="card">
-      <div className="field-header">
+    <section className="panel card-padded">
+      <div className="card-header-row">
         <div>
-          <h3 className="card-title">Annotated Essay Viewer</h3>
+          <h3 className="card-title">Annotated Essay</h3>
           <p className="card-subtitle">
-            {errors?.length
-              ? `Click or hover any highlighted span (${errors.length} issue${errors.length === 1 ? '' : 's'} detected) to inspect details.`
-              : 'No inline grammar spans were flagged in this essay.'}
+            {issueCount
+              ? `${wordCount || 0} words · ${issueCount} issue${issueCount === 1 ? '' : 's'} detected. Click any highlight to inspect or toggle inline fixes.`
+              : `${wordCount || 0} words · No inline grammar errors flagged.`}
           </p>
         </div>
-        {errors?.length > 0 && (
-          <span className="chip chip-rose">
-            {errors.length} highlight{errors.length === 1 ? '' : 's'}
-          </span>
-        )}
+
+        <div className="chip-row">
+          {issueCount > 0 && (
+            <>
+              <span className="chip chip-purple">GRA · {issueCount} to fix</span>
+              <button
+                type="button"
+                className={`btn-secondary ${showFixes ? 'active-toggle' : ''}`}
+                onClick={() => setShowFixes((prev) => !prev)}
+              >
+                {showFixes ? 'Hide fixes' : 'Show fixes'}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="annotated-layout">
         <div className="essay-canvas" aria-label="Annotated essay text">
-          {segments.map((seg) =>
-            seg.type === 'text' ? (
-              <span key={seg.key}>{seg.content}</span>
-            ) : (
+          {segments.map((seg) => {
+            if (seg.type === 'text') {
+              return <span key={seg.key}>{seg.content}</span>;
+            }
+            const firstSuggestion = seg.errors.find((e) => e.suggestion)?.suggestion;
+            const isSelected = selectedKey === seg.key;
+
+            if (showFixes && firstSuggestion) {
+              return (
+                <span
+                  key={seg.key}
+                  className={`diff-wrap ${isSelected ? 'selected' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  onMouseEnter={() => setHoveredKey(seg.key)}
+                  onMouseLeave={() => setHoveredKey(null)}
+                  onClick={() => setSelectedKey((prev) => (prev === seg.key ? null : seg.key))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedKey((prev) => (prev === seg.key ? null : seg.key));
+                    }
+                  }}
+                >
+                  <span className="diff-del">{seg.content}</span>
+                  <span className="diff-ins">{firstSuggestion}</span>
+                </span>
+              );
+            }
+
+            return (
               <mark
                 key={seg.key}
-                className={`error-mark ${selectedKey === seg.key ? 'selected' : ''}`}
+                className={`error-mark ${isSelected ? 'selected' : ''}`}
                 role="button"
                 tabIndex={0}
                 title={seg.errors.map((e) => `${e.category}: ${e.message}`).join('\n')}
@@ -116,32 +152,34 @@ export default function AnnotatedEssay({ essay, errors }) {
               >
                 {seg.content}
               </mark>
-            )
-          )}
+            );
+          })}
         </div>
 
         <aside className="inspector-panel" aria-live="polite">
-          <h4 className="section-heading">Issue Inspector</h4>
+          <h4 className="section-heading">Review</h4>
           {!activeSegment ? (
             <p className="inspector-empty">
-              {errors?.length
-                ? 'Hover or click a highlighted phrase in the essay to view its category, explanation, and suggested correction.'
-                : 'Great work — no inline grammar issues to inspect.'}
+              {issueCount
+                ? 'Hover or click a highlighted phrase in the essay to review its rule explanation and suggested correction.'
+                : 'No inline grammar issues to review.'}
             </p>
           ) : (
             activeSegment.errors.map((err) => (
               <div className="inspector-item" key={err._id}>
                 <div className="inspector-meta">
-                  <span className="chip chip-rose">{err.category}</span>
+                  <span className="chip chip-purple">{err.category.replace(/_/g, ' ')}</span>
                   <span className="chip">{err.source}</span>
                 </div>
-                <p style={{ margin: '0 0 6px', fontSize: 13.5 }}>{err.message}</p>
-                <div className="inspector-quote">{err.error_text || activeSegment.content}</div>
-                {err.suggestion && (
-                  <div className="inspector-suggestion">
-                    <strong>Suggestion:</strong> {err.suggestion}
-                  </div>
-                )}
+                <p style={{ margin: '0 0 6px', fontSize: 13.5, color: 'var(--text-body)' }}>
+                  {err.message}
+                </p>
+                <div className="diff-preview-box">
+                  <span className="diff-del">{err.error_text || activeSegment.content}</span>
+                  {err.suggestion ? (
+                    <span className="diff-ins">{err.suggestion}</span>
+                  ) : null}
+                </div>
               </div>
             ))
           )}

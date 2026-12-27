@@ -6,7 +6,8 @@ from pydantic import BaseModel, Field
 
 class AnalyzeRequest(BaseModel):
     task_type: Literal["task1", "task2"] = "task2"
-    prompt: str = Field(..., min_length=10, description="IELTS Writing task prompt")
+    prompt: str = Field("", description="IELTS Writing task prompt")
+    prompt_image_url: str | None = Field(None, description="Optional uploaded prompt/chart image URL")
     essay: str = Field(..., min_length=20, description="Student essay text")
     scoring_mode: Literal["rule", "ml"] = "rule"
 
@@ -33,6 +34,8 @@ class LexicalResult(BaseModel):
     academic_words_found: list[str]
     ttr: float
     mtld: float
+    mattr: float = 0.0
+    hdd: float = 0.0
     vocabulary_diversity: float
     advanced_word_count: int
     advanced_words_found: list[str]
@@ -79,6 +82,13 @@ class SyntaxResult(BaseModel):
     passive_voice_count: int
     passive_voice_ratio: float
     structure_diversity: float
+    t_unit_count: int = 0
+    clause_count: int = 0
+    mlt: float = 0.0
+    mlc: float = 0.0
+    clauses_per_t_unit: float = 0.0
+    dependent_clauses_per_clause: float = 0.0
+    subordination_index: float = 0.0
     feedback: list[str]
 
 
@@ -125,6 +135,8 @@ class TaskResponseResult(BaseModel):
     has_supporting_examples: bool
     paragraph_relevances: list[float]
     off_topic_warning: bool
+    prompt_category: str = "general"
+    task_specific_signals: dict[str, bool] = {}
     embedding_method: str
     feedback: list[str]
 
@@ -142,6 +154,7 @@ class CriterionScores(BaseModel):
 class BandPredictionResult(BaseModel):
     scores: CriterionScores
     scoring_mode: str
+    model_version: str = "rule-v1"
     ml_available: bool
     disclaimer: str = (
         "Estimated score for learning purposes only; not an official IELTS exam score."

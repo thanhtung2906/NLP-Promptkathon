@@ -6,8 +6,9 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sqlite3
+import uuid
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -134,6 +135,26 @@ def get_samples() -> list[dict[str, str]]:
 
 
 _HISTORY_DB = Path(__file__).resolve().parent / "data" / "history.db"
+_UPLOAD_DIR = Path(__file__).resolve().parent / "data" / "uploads"
+_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+_ALLOWED_IMAGE_TYPES: dict[str, str] = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+}
+_MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+
+def _is_valid_image_bytes(data: bytes) -> bool:
+    return (
+        data.startswith(b"\x89PNG\r\n\x1a\n")
+        or data.startswith(b"\xff\xd8\xff")
+        or data.startswith(b"GIF87a")
+        or data.startswith(b"GIF89a")
+        or (len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP")
+    )
 
 
 def _init_history_db() -> None:
@@ -147,6 +168,7 @@ def _init_history_db() -> None:
                 task_type TEXT NOT NULL,
                 scoring_mode TEXT NOT NULL,
                 prompt TEXT NOT NULL,
+                prompt_image_url TEXT,
                 essay TEXT NOT NULL,
                 overall_band REAL NOT NULL,
                 word_count INTEGER NOT NULL,
@@ -154,6 +176,9 @@ def _init_history_db() -> None:
             )
             """
         )
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(analyses)").fetchall()}
+        if "prompt_image_url" not in cols:
+            conn.execute("ALTER TABLE analyses ADD COLUMN prompt_image_url TEXT")
 
 
 def _save_history(request: AnalyzeRequest, response: AnalyzeResponse) -> None:
@@ -161,20 +186,36 @@ def _save_history(request: AnalyzeRequest, response: AnalyzeResponse) -> None:
     with sqlite3.connect(_HISTORY_DB) as conn:
         conn.execute(
             """
-            INSERT INTO analyses (created_at, task_type, scoring_mode, prompt, essay, overall_band, word_count, result_json)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO analyses (created_at, task_type, scoring_mode, prompt, prompt_image_url, essay, overall_band, word_count, result_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 request.task_type,
                 request.scoring_mode,
                 request.prompt,
+                request.prompt_image_url,
                 request.essay,
                 response.band_prediction.scores.overall,
                 response.lexical.word_count,
                 response.model_dump_json(),
             ),
         )
+
+
+@app.post("/api/upload-prompt-image")
+async def upload_prompt_image(file: UploadFile = File(...)) -> dict[str, str]:
+    ext = _ALLOWED_IMAGE_TYPES.get((file.content_type or "").lower())
+    if not ext:
+        raise HTTPException(status_code=400, detail="Only PNG, JPEG, WEBP, or GIF images are supported.")
+    data = await file.read()
+    if not data or len(data) > _MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=400, detail="Image size must be between 1 byte and 5 MB.")
+    if not _is_valid_image_bytes(data):
+        raise HTTPException(status_code=400, detail="Uploaded file is not a valid image.")
+    filename = f"{uuid.uuid4().hex}{ext}"
+    (_UPLOAD_DIR / filename).write_bytes(data)
+    return {"url": f"/api/uploads/{filename}", "filename": file.filename or filename}
 
 
 @app.get("/api/history")
@@ -184,7 +225,7 @@ def get_history(limit: int = 10) -> list[dict]:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             """
-            SELECT id, created_at, task_type, scoring_mode, prompt, essay, overall_band, word_count, result_json
+            SELECT id, created_at, task_type, scoring_mode, prompt, prompt_image_url, essay, overall_band, word_count, result_json
             FROM analyses
             ORDER BY id DESC
             LIMIT ?
@@ -198,6 +239,7 @@ def get_history(limit: int = 10) -> list[dict]:
             "task_type": r["task_type"],
             "scoring_mode": r["scoring_mode"],
             "prompt": r["prompt"],
+            "prompt_image_url": r["prompt_image_url"],
             "essay": r["essay"],
             "overall_band": r["overall_band"],
             "word_count": r["word_count"],
@@ -209,13 +251,27 @@ def get_history(limit: int = 10) -> list[dict]:
 
 @app.post("/api/analyze", response_model=AnalyzeResponse)
 def analyze_essay(request: AnalyzeRequest) -> AnalyzeResponse:
+    effective_prompt = request.prompt.strip()
+    if len(effective_prompt) < 10:
+        if request.prompt_image_url:
+            effective_prompt = (
+                "Summarize the information shown in the chart or diagram by selecting and "
+                "reporting the main features, and make comparisons where relevant."
+                if request.task_type == "task1"
+                else "Write an IELTS Writing Task 2 essay addressing the prompt shown in the uploaded image."
+            )
+        else:
+            raise HTTPException(
+                status_code=422,
+                detail="Please enter a writing prompt (at least 10 characters) or upload a prompt image.",
+            )
     preprocessed = preprocess_text(request.essay)
     lexical = analyze_lexical(preprocessed)
     grammar = analyze_grammar(preprocessed)
     syntax = analyze_syntax(preprocessed)
     coherence = analyze_coherence(preprocessed)
     task_response = analyze_task_response(
-        request.prompt, preprocessed, task_type=request.task_type
+        effective_prompt, preprocessed, task_type=request.task_type
     )
     band_prediction = predict_band(
         lexical,
@@ -236,6 +292,9 @@ def analyze_essay(request: AnalyzeRequest) -> AnalyzeResponse:
     )
     _save_history(request, response)
     return response
+
+
+app.mount("/api/uploads", StaticFiles(directory=str(_UPLOAD_DIR)), name="uploads")
 
 
 _FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"

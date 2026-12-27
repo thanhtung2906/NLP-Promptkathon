@@ -8,8 +8,8 @@ from typing import Any
 
 import joblib
 import numpy as np
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
@@ -25,6 +25,12 @@ from backend.schemas import (
 )
 
 MODEL_PATH = Path(__file__).resolve().parent.parent / "data" / "band_model.joblib"
+CRITERIA: tuple[str, ...] = (
+    "task_response",
+    "coherence_cohesion",
+    "lexical_resource",
+    "grammatical_range",
+)
 
 _CRITERION_LABELS = {
     "task_response": "Task Response",
@@ -49,6 +55,12 @@ def _norm(value: float, low: float, high: float) -> float:
     if high <= low:
         return 0.0
     return _clamp((value - low) / (high - low), 0.0, 1.0)
+
+
+def _get_feat(f: dict[str, float], key: str, fallback: float) -> float:
+    """Explicit None check so valid 0.0 feature values never silently trigger fallbacks."""
+    val = f.get(key)
+    return fallback if val is None else float(val)
 
 
 def extract_features(
@@ -81,6 +93,8 @@ def extract_features(
         "academic_word_ratio": float(lexical.academic_word_ratio),
         "ttr": float(lexical.ttr),
         "mtld": float(lexical.mtld),
+        "mattr": float(lexical.mattr),
+        "hdd": float(lexical.hdd),
         "vocabulary_diversity": float(lexical.vocabulary_diversity),
         "advanced_word_ratio": round(advanced_ratio, 4),
         "repeated_word_count": float(len(lexical.repeated_words)),
@@ -98,6 +112,11 @@ def extract_features(
         "subordinate_clause_count": float(syntax.subordinate_clause_count),
         "passive_voice_ratio": float(syntax.passive_voice_ratio),
         "structure_diversity": float(syntax.structure_diversity),
+        "mlt": float(syntax.mlt),
+        "mlc": float(syntax.mlc),
+        "clauses_per_t_unit": float(syntax.clauses_per_t_unit),
+        "dependent_clauses_per_clause": float(syntax.dependent_clauses_per_clause),
+        "subordination_index": float(syntax.subordination_index),
         # Coherence
         "paragraph_count": float(coherence.paragraph_count),
         "paragraph_structure_score": float(coherence.coherence_subscores.get("paragraph_structure", 0.0)),
@@ -129,6 +148,8 @@ FEATURE_NAMES: tuple[str, ...] = (
     "academic_word_ratio",
     "ttr",
     "mtld",
+    "mattr",
+    "hdd",
     "vocabulary_diversity",
     "advanced_word_ratio",
     "repeated_word_count",
@@ -144,6 +165,11 @@ FEATURE_NAMES: tuple[str, ...] = (
     "subordinate_clause_count",
     "passive_voice_ratio",
     "structure_diversity",
+    "mlt",
+    "mlc",
+    "clauses_per_t_unit",
+    "dependent_clauses_per_clause",
+    "subordination_index",
     "paragraph_count",
     "paragraph_structure_score",
     "linking_word_count",
@@ -165,6 +191,66 @@ FEATURE_NAMES: tuple[str, ...] = (
     "avg_paragraph_relevance",
     "off_topic_warning",
 )
+
+FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
+    "lexical": (
+        "word_count",
+        "unique_words",
+        "academic_word_ratio",
+        "ttr",
+        "mtld",
+        "mattr",
+        "hdd",
+        "vocabulary_diversity",
+        "advanced_word_ratio",
+        "repeated_word_count",
+        "collocation_count",
+    ),
+    "grammar": (
+        "total_errors",
+        "error_rate_per_100_words",
+        "error_category_count",
+    ),
+    "syntax": (
+        "total_sentences",
+        "avg_sentence_length",
+        "simple_ratio",
+        "compound_ratio",
+        "complex_ratio",
+        "subordinate_clause_count",
+        "passive_voice_ratio",
+        "structure_diversity",
+        "mlt",
+        "mlc",
+        "clauses_per_t_unit",
+        "dependent_clauses_per_clause",
+        "subordination_index",
+    ),
+    "coherence": (
+        "paragraph_count",
+        "paragraph_structure_score",
+        "linking_word_count",
+        "linking_category_count",
+        "linking_words_score",
+        "avg_adjacent_similarity",
+        "intra_paragraph_similarity",
+        "semantic_similarity_score",
+        "logical_flow_score",
+        "coherence_alert_count",
+        "repetition_alert_count",
+        "topic_shift_alert_count",
+    ),
+    "task_response": (
+        "prompt_essay_similarity",
+        "keyword_coverage_ratio",
+        "word_count_ratio",
+        "meets_word_count",
+        "has_thesis_signal",
+        "has_supporting_examples",
+        "avg_paragraph_relevance",
+        "off_topic_warning",
+    ),
+}
 
 
 def _length_cap(word_count_ratio: float) -> float:
@@ -196,13 +282,14 @@ def _score_coherence(f: dict[str, float]) -> float:
     """4-group Coherence & Cohesion rubric:
     Paragraph Structure (20%) + Linking Words (20%) + Semantic Similarity (30%) + Logical Flow (30%).
     """
-    para_s = f.get("paragraph_structure_score") or _norm(f["paragraph_count"], 1.0, 4.0)
-    link_s = f.get("linking_words_score") or (
+    para_s = _get_feat(f, "paragraph_structure_score", _norm(f["paragraph_count"], 1.0, 4.0))
+    link_fallback = (
         0.55 * _norm(f["linking_category_count"], 0.0, 3.0)
         + 0.45 * _norm(f["linking_word_count"] / max(f["total_sentences"], 1.0), 0.0, 0.45)
     )
+    link_s = _get_feat(f, "linking_words_score", link_fallback)
     # Smooth semantic band peaking at 0.45-0.72 (avoids giving 1.0 to weak low-cohesion drafts)
-    intra = f.get("intra_paragraph_similarity") or f["avg_adjacent_similarity"]
+    intra = _get_feat(f, "intra_paragraph_similarity", f["avg_adjacent_similarity"])
     if 0.45 <= intra <= 0.72:
         sem_s = 1.0
     elif intra < 0.45:
@@ -210,7 +297,7 @@ def _score_coherence(f: dict[str, float]) -> float:
     else:
         sem_s = _norm(1.0 - intra, 0.0, 0.28)
 
-    flow_s = f.get("logical_flow_score") or sem_s
+    flow_s = _get_feat(f, "logical_flow_score", sem_s)
 
     weighted = 0.20 * para_s + 0.20 * link_s + 0.30 * sem_s + 0.30 * flow_s
     alert_penalty = min(1.2, 0.25 * f["coherence_alert_count"])
@@ -288,19 +375,44 @@ def _to_feature_array(feature_matrix: Any) -> np.ndarray:
     return np.asarray(feature_matrix, dtype=np.float64)
 
 
+def build_ml_estimators(random_state: int = 42) -> dict[str, Any]:
+    """Return fresh candidate regressors for band prediction experiments."""
+    return {
+        "linear_regression": LinearRegression(),
+        "ridge": make_pipeline(StandardScaler(), Ridge(alpha=10.0)),
+        "random_forest": RandomForestRegressor(n_estimators=100, random_state=random_state),
+        "gradient_boosting": GradientBoostingRegressor(
+            n_estimators=80, max_depth=3, learning_rate=0.05, random_state=random_state
+        ),
+        "svr": make_pipeline(StandardScaler(), SVR(kernel="rbf")),
+    }
+
+
 def train_ml_models(feature_matrix: Any, targets: Any) -> dict[str, Any]:
-    """Train LinearRegression, RandomForestRegressor, and SVR models for band prediction."""
+    """Train candidate ML regressors on a single target vector."""
     X = _to_feature_array(feature_matrix)
     y = np.asarray(targets, dtype=np.float64)
 
-    models: dict[str, Any] = {
-        "linear_regression": LinearRegression(),
-        "random_forest": RandomForestRegressor(n_estimators=100, random_state=42),
-        "svr": make_pipeline(StandardScaler(), SVR(kernel="rbf")),
-    }
+    models = build_ml_estimators(random_state=42)
     for model in models.values():
         model.fit(X, y)
     return models
+
+
+def train_criterion_models(
+    feature_matrix: Any,
+    criterion_targets: dict[str, Any],
+    estimator_name: str = "random_forest",
+    random_state: int = 42,
+) -> dict[str, Any]:
+    """Train one independent model per IELTS criterion (TR, CC, LR, GRA)."""
+    X = _to_feature_array(feature_matrix)
+    trained: dict[str, Any] = {}
+    for crit in CRITERIA:
+        est = build_ml_estimators(random_state=random_state)[estimator_name]
+        est.fit(X, np.asarray(criterion_targets[crit], dtype=np.float64))
+        trained[crit] = est
+    return trained
 
 
 def _build_summary_feedback(
@@ -311,45 +423,70 @@ def _build_summary_feedback(
     coherence: CoherenceResult,
     task_response: TaskResponseResult,
 ) -> list[str]:
-    """Generate 3-5 concise bullets highlighting strongest/weakest criteria and top actions."""
-    criterion_values = {
-        "task_response": scores.task_response,
-        "coherence_cohesion": scores.coherence_cohesion,
-        "lexical_resource": scores.lexical_resource,
-        "grammatical_range": scores.grammatical_range,
-    }
-    strongest_key = max(criterion_values, key=lambda k: criterion_values[k])
-    weakest_key = min(criterion_values, key=lambda k: criterion_values[k])
+    """Generate 3-4 concrete, prioritized action items instead of repeating visible band numbers."""
+    actions: list[str] = []
 
-    bullets = [
-        f"Estimated Overall Band: {scores.overall:.1f} (rule-based weighted across the 4 official IELTS criteria).",
-        f"Strongest criterion: {_CRITERION_LABELS[strongest_key]} ({criterion_values[strongest_key]:.1f}).",
-        f"Priority area to improve: {_CRITERION_LABELS[weakest_key]} ({criterion_values[weakest_key]:.1f}).",
+    if task_response.off_topic_warning:
+        actions.append(
+            "Re-align your response with the prompt: key prompt terms and paragraph relevance are low."
+        )
+    elif not task_response.meets_word_count:
+        gap = max(1, task_response.min_word_target - lexical.word_count)
+        actions.append(
+            f"Write at least {gap} more words to reach the {task_response.min_word_target}-word minimum (currently {lexical.word_count})."
+        )
+
+    if grammar.total_errors > 0:
+        top_cats = sorted(
+            grammar.errors_by_category.items(), key=lambda item: item[1], reverse=True
+        )[:2]
+        cat_summary = " and ".join(
+            f"{count} {cat.replace('_', ' ')} issue{'s' if count != 1 else ''}"
+            for cat, count in top_cats
+        )
+        actions.append(
+            f"Fix {cat_summary} ({grammar.total_errors} total grammar highlight{'s' if grammar.total_errors != 1 else ''})."
+        )
+
+    if lexical.repeated_words:
+        top_rep = ", ".join(f"'{r.word}' ({r.count}×)" for r in lexical.repeated_words[:3])
+        actions.append(
+            f"Vary repeated vocabulary ({top_rep}) using the POS-matched synonyms in Lexical Resource."
+        )
+    elif lexical.academic_word_ratio < 0.05:
+        actions.append(
+            f"Incorporate more precise academic vocabulary (currently {lexical.academic_word_ratio * 100:.1f}% AWL)."
+        )
+
+    if coherence.paragraph_count < 3 and lexical.word_count >= 120:
+        actions.append(
+            "Organize ideas into 4 clear paragraphs (Introduction, Overview/Body 1, Body 2, Conclusion)."
+        )
+    elif coherence.logical_flow_score < 0.5:
+        actions.append(
+            "Strengthen logical flow with clearer comparison, contrast, or chronological transitions between ideas."
+        )
+    elif task_response.missing_keywords:
+        missing = ", ".join(task_response.missing_keywords[:4])
+        actions.append(f"Address uncovered prompt concepts directly: {missing}.")
+
+    if len(actions) < 3 and syntax.complex_ratio < 0.35:
+        actions.append(
+            f"Combine simple sentences into complex clauses (complex ratio is currently {syntax.complex_ratio * 100:.0f}%)."
+        )
+
+    # Ensure at least 3 concrete bullets even on strong essays
+    fallback_strengths = [
+        f"Word count meets the target ({lexical.word_count}/{task_response.min_word_target} words) with {coherence.paragraph_count} structured paragraphs.",
+        f"Grammar accuracy is solid ({grammar.total_errors} issue(s) flagged; {syntax.complex_ratio * 100:.0f}% complex sentences).",
+        f"Vocabulary shows healthy variety (MTLD {lexical.mtld:.1f}, {lexical.academic_word_count} AWL terms); refine collocations for Band 8+.",
     ]
+    for item in fallback_strengths:
+        if len(actions) >= 3:
+            break
+        actions.append(item)
 
-    if weakest_key == "grammatical_range" and grammar.feedback:
-        bullets.append(grammar.feedback[0])
-    elif weakest_key == "lexical_resource" and lexical.feedback:
-        bullets.append(lexical.feedback[0])
-    elif weakest_key == "coherence_cohesion" and coherence.feedback:
-        bullets.append(coherence.feedback[0])
-    elif weakest_key == "task_response" and task_response.feedback:
-        bullets.append(task_response.feedback[0])
-
-    if weakest_key != "grammatical_range" and grammar.error_rate_per_100_words > 4:
-        bullets.append(
-            f"Proofread grammar: {grammar.total_errors} issue(s) detected ({grammar.error_rate_per_100_words:.1f} per 100 words)."
-        )
-    elif weakest_key != "task_response" and not task_response.meets_word_count:
-        bullets.append(
-            f"Expand length to meet the minimum target ({lexical.word_count}/{task_response.min_word_target} words)."
-        )
-    elif syntax.simple_ratio > 0.6:
-        bullets.append(
-            "Combine more simple sentences into complex structures to lift Grammatical Range."
-        )
-
-    return bullets[:5]
+    return actions[:4]
 
 
 def predict_band(
@@ -360,25 +497,41 @@ def predict_band(
     task_response: TaskResponseResult,
     scoring_mode: str = "rule",
 ) -> BandPredictionResult:
-    """Predict IELTS band scores using rule-based rubric or optional trained ML artifact."""
+    """Predict IELTS band scores using rule-based rubric or 4-criterion trained ML models."""
     scores = predict_band_rule_based(lexical, grammar, syntax, coherence, task_response)
     ml_available = MODEL_PATH.exists()
     used_mode = "rule"
+    model_version = "rule-v2"
 
     if scoring_mode == "ml" and ml_available:
         try:
             artifact = joblib.load(MODEL_PATH)
-            if isinstance(artifact, dict):
-                model = artifact["model"]
-                feature_names = artifact.get("feature_names", FEATURE_NAMES)
-            else:
-                model = artifact
-                feature_names = FEATURE_NAMES
             feats = extract_features(lexical, grammar, syntax, coherence, task_response)
+            feature_names = artifact.get("feature_names", FEATURE_NAMES) if isinstance(artifact, dict) else FEATURE_NAMES
             vec = np.asarray([[float(feats.get(name, 0.0)) for name in feature_names]], dtype=np.float64)
-            pred_overall = round_ielts_band(float(model.predict(vec)[0]))
-            scores = scores.model_copy(update={"overall": pred_overall})
-            used_mode = "ml"
+
+            if isinstance(artifact, dict) and "criterion_models" in artifact:
+                cmodels = artifact["criterion_models"]
+                tr = round_ielts_band(float(cmodels["task_response"].predict(vec)[0]))
+                cc = round_ielts_band(float(cmodels["coherence_cohesion"].predict(vec)[0]))
+                lr = round_ielts_band(float(cmodels["lexical_resource"].predict(vec)[0]))
+                gra = round_ielts_band(float(cmodels["grammatical_range"].predict(vec)[0]))
+                overall = round_ielts_band((tr + cc + lr + gra) / 4.0)
+                scores = CriterionScores(
+                    task_response=tr,
+                    coherence_cohesion=cc,
+                    lexical_resource=lr,
+                    grammatical_range=gra,
+                    overall=overall,
+                )
+                model_version = str(artifact.get("model_version", "band-model-v2"))
+                used_mode = "ml"
+            else:
+                model = artifact["model"] if isinstance(artifact, dict) else artifact
+                pred_overall = round_ielts_band(float(model.predict(vec)[0]))
+                scores = scores.model_copy(update={"overall": pred_overall})
+                model_version = "band-model-v1-legacy"
+                used_mode = "ml"
         except Exception:
             # shortcut: fall back cleanly to rule-based scoring if model artifact is incompatible or corrupt
             ml_available = False
@@ -388,6 +541,7 @@ def predict_band(
     return BandPredictionResult(
         scores=scores,
         scoring_mode=used_mode,
+        model_version=model_version,
         ml_available=ml_available,
         summary_feedback=summary,
     )

@@ -94,15 +94,25 @@ Số liệu dưới đây được đo trực tiếp bằng `PYTHONPATH=. python
 
 Nhận xét: Hệ thống luật tự xây dựng dựa trên POS Tagging và Dependency Parsing đạt **F1 = 0.8936** (vượt +22.7 điểm phần trăm so với baseline regex thuần) và giữ **Clean FPR = 0.0000** (không báo nhầm trên 8 câu sạch). Đạt F1 = 1.0000 trên 5 nhóm lỗi (`tense`, `singular_plural`, `preposition`, `word_order`, `punctuation`), còn nhóm `sentence_structure_error` khó nhất (F1 = 0.4000).
 
-### Bảng 5.2 — Thực nghiệm 2: Dự đoán điểm IELTS Overall (`GroupKFold`, `n_splits=4` theo `author_id`, 40 đặc trưng có SBERT & 4 nhóm Coherence)
-| Phương pháp | MAE | RMSE | QWK |
+### Bảng 5.2 — Thực nghiệm 2: Dự đoán độc lập 4 tiêu chí & tổng hợp Overall (`GroupKFold`, `n_splits=4` theo `author_id`, 47 đặc trưng gồm MATTR/HD-D, T-unit/Clause & SBERT)
+| Phương pháp | Overall MAE | Overall RMSE | Overall QWK |
 |---|---:|---:|---:|
 | `rule_based` | 0.8958 | 1.0753 | 0.5205 |
-| `linear_regression` | 1.5208 | 2.0078 | 0.2944 |
-| `random_forest` **(Best ML)** | **0.7500** | **0.8898** | **0.7230** |
-| `svr` (StandardScaler + RBF) | 0.9792 | 1.1502 | 0.4275 |
+| `linear_regression` | 1.3333 | 1.6457 | 0.4568 |
+| `ridge` (StandardScaler + L2) | 0.6667 | 0.8416 | 0.7792 |
+| `random_forest` | 0.7292 | 0.8956 | 0.7070 |
+| `gradient_boosting` **(Best OOF)** | **0.6458** | **0.7840** | **0.8182** |
+| `svr` (StandardScaler + RBF) | 1.0000 | 1.1815 | 0.3900 |
 
-Nhận xét: `RandomForestRegressor` đạt kết quả tốt nhất (**MAE = 0.7500**, **RMSE = 0.8898**, **QWK = 0.7230**) và được lưu vào `backend/data/band_model.joblib` để phục vụ chế độ `scoring_mode="ml"`. `LinearRegression` có sai số cao nhất (MAE = 1.5208) do số chiều đặc trưng lớn (40 đặc trưng) so với số mẫu huấn luyện mỗi fold (18 bài).
+#### Đánh giá riêng từng tiêu chí (`gradient_boosting`, `band-model-v2`)
+| Tiêu chí IELTS | MAE | RMSE | QWK |
+|---|---:|---:|---:|
+| `task_response` | 1.2083 | 1.6833 | 0.4788 |
+| `coherence_cohesion` | **0.4792** | **0.6038** | **0.8757** |
+| `lexical_resource` | 0.7292 | 0.9298 | 0.7824 |
+| `grammatical_range` | 0.6458 | 0.8354 | 0.8058 |
+
+**Nested GroupKFold CV không thiên lệch (`outer=4, inner=3`, chọn mô hình bên trong training fold):** MAE = **0.6667**, RMSE = **0.8416**, QWK = **0.7792** (mô hình được chọn ở cả 4 outer folds là `ridge`). Kết quả này minh họa rõ hiện tượng *selection bias* nhẹ khi so sánh chọn trên OOF (`0.8182`) với đánh giá lồng nhau (`0.7792`), đồng thời chỉ ra `task_response` (QWK `0.4788`) là tiêu chí cần ưu tiên mở rộng dữ liệu và nghiên cứu NLI / Argument Mining tiếp theo.
 
 ### Bảng 5.3 — Thực nghiệm 3: Đo độ tương đồng ngữ nghĩa (Đề bài – Bài luận)
 | Phương pháp | Mean On-Topic | Mean Off-Topic | Separation Margin | Accuracy (@0.30) |
@@ -111,6 +121,18 @@ Nhận xét: `RandomForestRegressor` đạt kết quả tốt nhất (**MAE = 0.
 | Sentence-BERT Cosine (`all-MiniLM-L6-v2`) | **0.6859** | **0.1745** | **0.5114** | **1.0000** |
 
 Nhận xét: **Sentence-BERT (`all-MiniLM-L6-v2`)** vượt trội rõ rệt so với TF-IDF: biên tách biệt giữa bài đúng đề (`0.6859`) và bài lạc đề (`0.1745`) đạt **0.5114** (rộng gấp ~4.7 lần TF-IDF), giúp phân loại đúng **100% (24/24 bài)** ở ngưỡng `0.30`, trong khi TF-IDF bị thấp điểm khi thí sinh diễn đạt lại (paraphrase) đề bài bằng từ đồng nghĩa.
+
+### Bảng 5.4 — Thực nghiệm 4: Ablation Study 6 cấu hình (`gradient_boosting`, `GroupKFold`)
+| Cấu hình | Thành phần đặc trưng | Số đặc trưng | MAE | RMSE | QWK |
+|---|---|---:|---:|---:|---:|
+| A | Lexical only (AWL, TTR, MTLD, MATTR, HD-D...) | 11 | 0.5417 | 0.7500 | 0.8476 |
+| B | Lexical + Grammar | 14 | **0.4792** | **0.6997** | **0.8586** |
+| C | B + Syntax (Clause & T-unit: MLT, MLC, C/T, DC/C) | 27 | 0.5208 | 0.7569 | 0.8375 |
+| D | C + Coherence (TF-IDF) | 39 | 0.6042 | 0.7706 | 0.8329 |
+| E | D + Task Response (TF-IDF) | 47 | 0.6667 | 0.8780 | 0.7692 |
+| F | Full Hybrid + Transformer (SBERT) | 47 | 0.6458 | 0.7840 | 0.8182 |
+
+Nhận xét nghiên cứu: (1) Thay TF-IDF bằng **Sentence-BERT** (E → F) giúp QWK tăng **+0.0490** (`0.7692` → `0.8182`) và giảm RMSE **-0.0940** (`0.8780` → `0.7840`); (2) Trên tập mẫu nhỏ `N = 24` (18 bài/fold), tăng từ 14 lên 47 đặc trưng gây nhiễu chiều (*curse of dimensionality*), củng cố kết luận của kế hoạch nghiên cứu rằng bước tiếp theo quan trọng nhất là **mở rộng tập dữ liệu thực có nhãn từ người chấm** (500–2.000 bài) trước khi bổ sung thêm mô hình nặng.
 
 ---
 

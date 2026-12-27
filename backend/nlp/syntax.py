@@ -34,6 +34,17 @@ def _is_compound(sent: Span) -> bool:
     return False
 
 
+def _count_t_units(sent: Span) -> int:
+    """Count T-units (main independent clauses plus their attached subordinate clauses)."""
+    t_units = 1
+    for tok in sent:
+        if tok.dep_ == "conj" and tok.pos_ in {"VERB", "AUX"}:
+            has_own_subject = any(c.dep_ in {"nsubj", "nsubjpass", "expl"} for c in tok.children)
+            if has_own_subject:
+                t_units += 1
+    return t_units
+
+
 def _has_passive_voice(sent: Span) -> bool:
     """Return True if sentence contains passive subject or passive auxiliary dependency."""
     return any(tok.dep_ in {"nsubjpass", "auxpass"} for tok in sent)
@@ -118,11 +129,13 @@ def analyze_syntax(essay: PreprocessedEssay) -> SyntaxResult:
     complex_count = 0
     subordinate_clause_count = 0
     passive_voice_count = 0
+    t_unit_count = 0
     total_words = 0
 
     for sent in sentences:
         total_words += sum(1 for t in sent if t.is_alpha)
         label, sub_count, is_passive = _classify_sentence(sent)
+        t_unit_count += _count_t_units(sent)
         if label == "complex":
             complex_count += 1
         elif label == "compound":
@@ -132,6 +145,13 @@ def analyze_syntax(essay: PreprocessedEssay) -> SyntaxResult:
         subordinate_clause_count += sub_count
         if is_passive:
             passive_voice_count += 1
+
+    clause_count = t_unit_count + subordinate_clause_count
+    mlt = round(total_words / max(t_unit_count, 1), 2)
+    mlc = round(total_words / max(clause_count, 1), 2)
+    clauses_per_t_unit = round(clause_count / max(t_unit_count, 1), 4)
+    dependent_clauses_per_clause = round(subordinate_clause_count / max(clause_count, 1), 4)
+    subordination_index = round(subordinate_clause_count / max(t_unit_count, 1), 4)
 
     avg_len = round(total_words / total, 2)
     simple_ratio = round(simple_count / total, 4)
@@ -154,5 +174,12 @@ def analyze_syntax(essay: PreprocessedEssay) -> SyntaxResult:
         passive_voice_count=passive_voice_count,
         passive_voice_ratio=passive_ratio,
         structure_diversity=diversity,
+        t_unit_count=t_unit_count,
+        clause_count=clause_count,
+        mlt=mlt,
+        mlc=mlc,
+        clauses_per_t_unit=clauses_per_t_unit,
+        dependent_clauses_per_clause=dependent_clauses_per_clause,
+        subordination_index=subordination_index,
         feedback=_build_feedback(total, avg_len, complex_ratio, simple_ratio, passive_ratio, diversity),
     )

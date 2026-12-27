@@ -139,7 +139,13 @@ def test_train_ml_models_smoke():
     ]
     y = [7.5, 5.0, 6.5, 4.5]
     models = scoring.train_ml_models(X, y)
-    assert set(models.keys()) == {"linear_regression", "random_forest", "svr"}
+    assert set(models.keys()) == {
+        "linear_regression",
+        "ridge",
+        "random_forest",
+        "gradient_boosting",
+        "svr",
+    }
     for model in models.values():
         pred = model.predict([[X[0][name] for name in scoring.FEATURE_NAMES]])
         assert len(pred) == 1 and math.isfinite(float(pred[0]))
@@ -234,3 +240,136 @@ def test_task1_transport_reference_benchmark():
     assert 7.0 <= prediction.scores.lexical_resource <= 8.5
     assert 7.0 <= prediction.scores.grammatical_range <= 8.5
     assert 7.0 <= prediction.scores.overall <= 8.5
+
+
+def test_upload_prompt_image_and_analyze_with_image(monkeypatch):
+    """Verify prompt image upload validation, static serving, and image-only prompt analyze."""
+    from backend import main
+    from backend.nlp import coherence, task_response
+
+    orig_encode = coherence.encode_texts
+    monkeypatch.setattr(
+        coherence, "encode_texts", lambda texts, method="sbert": orig_encode(texts, method="tfidf")
+    )
+    monkeypatch.setattr(
+        task_response, "encode_texts", lambda texts, method="sbert": orig_encode(texts, method="tfidf")
+    )
+
+    client = TestClient(main.app)
+
+    # Reject non-image
+    bad = client.post(
+        "/api/upload-prompt-image",
+        files={"file": ("note.txt", b"hello world", "text/plain")},
+    )
+    assert bad.status_code == 400
+
+    # Accept minimal valid PNG header
+    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+    ok = client.post(
+        "/api/upload-prompt-image",
+        files={"file": ("chart.png", png_bytes, "image/png")},
+    )
+    assert ok.status_code == 200
+    img_url = ok.json()["url"]
+    assert img_url.startswith("/api/uploads/")
+
+    # Serve uploaded image back
+    served = client.get(img_url)
+    assert served.status_code == 200
+    assert served.content == png_bytes
+
+    # Analyze with uploaded image even if prompt text is empty
+    sample = main.SAMPLE_ESSAYS[0]
+    resp = client.post(
+        "/api/analyze",
+        json={
+            "task_type": "task1",
+            "prompt": "",
+            "prompt_image_url": img_url,
+            "essay": sample["essay"],
+            "scoring_mode": "rule",
+        },
+    )
+    assert resp.status_code == 200
+    history = client.get("/api/history?limit=1").json()
+    assert history[0]["prompt_image_url"] == img_url
+
+
+def test_sprint1_research_invariants():
+    """Verify Sprint 1 invariants: exact feature alignment, explicit None (falsy-0) handling,
+    MATTR/HD-D, T-unit/clause indices, Task 1/2 split, and 4-criterion ML aggregation.
+    """
+    from backend.nlp.coherence import analyze_coherence
+    from backend.nlp.grammar import analyze_grammar
+    from backend.nlp.lexical import analyze_lexical, compute_hdd, compute_mattr
+    from backend.nlp.preprocess import preprocess_text
+    from backend.nlp.scoring import (
+        FEATURE_GROUPS,
+        FEATURE_NAMES,
+        _score_coherence,
+        extract_features,
+        predict_band,
+        round_ielts_band,
+    )
+    from backend.nlp.syntax import analyze_syntax
+    from backend.nlp.task_response import analyze_task_response
+
+    # 1. FEATURE_GROUPS covers FEATURE_NAMES with zero drift
+    grouped = [f for cols in FEATURE_GROUPS.values() for f in cols]
+    assert len(grouped) == len(FEATURE_NAMES) and set(grouped) == set(FEATURE_NAMES)
+
+    # 2. Falsy 0.0 feature must NOT trigger fallback
+    zero_feats = {
+        "paragraph_count": 4.0,
+        "paragraph_structure_score": 0.0,
+        "linking_word_count": 10.0,
+        "linking_category_count": 4.0,
+        "linking_words_score": 0.0,
+        "total_sentences": 10.0,
+        "avg_adjacent_similarity": 0.60,
+        "intra_paragraph_similarity": 0.0,
+        "logical_flow_score": 0.0,
+        "coherence_alert_count": 0.0,
+        "word_count": 260.0,
+        "word_count_ratio": 1.0,
+    }
+    assert _score_coherence(zero_feats) == 4.0
+
+    # 3. MATTR, HD-D, T-unit/clause, Task 1/2 signals, and extract_features alignment
+    tokens = [f"word{i % 35}" for i in range(120)]
+    assert 0.0 < compute_mattr(tokens, window=50) <= 1.0
+    assert 0.0 < compute_hdd(tokens, sample_size=42) <= 1.0
+
+    sample_text = (
+        "The bar chart illustrates renewable energy trends from 2000 to 2020.\n\n"
+        "Overall, wind generation increased steadily while coal declined sharply, and solar expanded rapidly.\n\n"
+        "In 2000, renewables stood at 12%, which rose to 48% by 2020."
+    )
+    prep = preprocess_text(sample_text)
+    lex = analyze_lexical(prep)
+    gram = analyze_grammar(prep)
+    syn = analyze_syntax(prep)
+    coh = analyze_coherence(prep, embedding_method="tfidf")
+    tr1 = analyze_task_response("The bar chart shows renewable energy.", prep, task_type="task1", embedding_method="tfidf")
+    tr2 = analyze_task_response("Do you agree or disagree that renewable energy is essential?", prep, task_type="task2", embedding_method="tfidf")
+
+    assert lex.mattr > 0.0 and lex.hdd > 0.0
+    assert syn.t_unit_count >= syn.total_sentences
+    assert syn.clause_count >= syn.t_unit_count
+    assert syn.mlt > 0.0 and syn.mlc > 0.0
+    assert tr1.prompt_category == "bar_chart"
+    assert tr1.task_specific_signals.get("has_overview") is True
+    assert tr1.task_specific_signals.get("has_data_figures") is True
+    assert tr2.prompt_category == "opinion"
+
+    feats = extract_features(lex, gram, syn, coh, tr1)
+    assert set(feats.keys()) == set(FEATURE_NAMES)
+
+    # 4. If ML v2 model exists, verify Overall == IELTS rounded mean of its 4 criterion predictions
+    ml_pred = predict_band(lex, gram, syn, coh, tr1, scoring_mode="ml")
+    if ml_pred.scoring_mode == "ml" and ml_pred.model_version == "band-model-v2":
+        sc = ml_pred.scores
+        assert sc.overall == round_ielts_band(
+            (sc.task_response + sc.coherence_cohesion + sc.lexical_resource + sc.grammatical_range) / 4.0
+        )

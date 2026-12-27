@@ -3,6 +3,7 @@
 from collections import Counter
 from functools import lru_cache
 import json
+import math
 from pathlib import Path
 
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -99,6 +100,42 @@ def compute_mtld(tokens: list[str], threshold: float = 0.72) -> float:
     forward = _mtld_pass(tokens, threshold)
     backward = _mtld_pass(tokens[::-1], threshold)
     return round((forward + backward) / 2.0, 2)
+
+
+def compute_mattr(tokens: list[str], window: int = 50) -> float:
+    """Moving-Average Type-Token Ratio (Covington & McFall 2010), robust to essay length."""
+    n = len(tokens)
+    if n == 0:
+        return 0.0
+    if n <= window:
+        return round(len(set(tokens)) / n, 4)
+    counts = Counter(tokens[:window])
+    ttr_sum = len(counts) / window
+    for i in range(window, n):
+        out_tok = tokens[i - window]
+        counts[out_tok] -= 1
+        if counts[out_tok] == 0:
+            del counts[out_tok]
+        counts[tokens[i]] += 1
+        ttr_sum += len(counts) / window
+    return round(ttr_sum / (n - window + 1), 4)
+
+
+def compute_hdd(tokens: list[str], sample_size: int = 42) -> float:
+    """Hypergeometric Distribution D (McCarthy & Jarvis 2007), length-invariant lexical diversity."""
+    n = len(tokens)
+    if n == 0:
+        return 0.0
+    if n < sample_size:
+        return round(len(set(tokens)) / n, 4)
+    total_comb = math.comb(n, sample_size)
+    freq = Counter(tokens)
+    expected_types = 0.0
+    for count in freq.values():
+        non_occ = n - count
+        prob_zero = math.comb(non_occ, sample_size) / total_comb if non_occ >= sample_size else 0.0
+        expected_types += 1.0 - prob_zero
+    return round(expected_types / sample_size, 4)
 
 
 def _get_synonyms(lemma: str, pos: str, limit: int = 5) -> list[str]:
@@ -312,8 +349,10 @@ def analyze_lexical(essay: PreprocessedEssay) -> LexicalResult:
 
     ttr = round(unique_words / word_count, 4)
     mtld = compute_mtld(lemmas, threshold=0.72)
+    mattr = compute_mattr(lemmas, window=50)
+    hdd = compute_hdd(lemmas, sample_size=42)
     mtld_norm = min(mtld / 100.0, 1.0)
-    vocabulary_diversity = round(min(max(0.7 * mtld_norm + 0.3 * ttr, 0.0), 1.0), 4)
+    vocabulary_diversity = round(min(max(0.5 * mtld_norm + 0.3 * mattr + 0.2 * hdd, 0.0), 1.0), 4)
 
     advanced_tokens = [
         t.lemma_.lower()
@@ -363,6 +402,8 @@ def analyze_lexical(essay: PreprocessedEssay) -> LexicalResult:
         academic_words_found=academic_words_found,
         ttr=ttr,
         mtld=mtld,
+        mattr=mattr,
+        hdd=hdd,
         vocabulary_diversity=vocabulary_diversity,
         advanced_word_count=advanced_word_count,
         advanced_words_found=advanced_words_found,

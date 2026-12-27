@@ -22,13 +22,8 @@ from typing import Any
 
 import joblib
 import numpy as np
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.linear_model import LinearRegression
 from sklearn.metrics import cohen_kappa_score, mean_absolute_error, mean_squared_error
 from sklearn.model_selection import GroupKFold
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVR
 
 # Ensure project root is on sys.path whether invoked from root or evaluation/.
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -40,11 +35,15 @@ from backend.nlp.grammar import analyze_grammar
 from backend.nlp.lexical import analyze_lexical
 from backend.nlp.preprocess import preprocess_text
 from backend.nlp.scoring import (
+    CRITERIA,
+    FEATURE_GROUPS,
     FEATURE_NAMES,
     MODEL_PATH,
+    build_ml_estimators,
     extract_features,
     predict_band_rule_based,
     round_ielts_band,
+    train_criterion_models,
 )
 from backend.nlp.syntax import analyze_syntax
 from backend.nlp.task_response import analyze_task_response
@@ -193,24 +192,89 @@ def _regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, flo
     }
 
 
-def _build_ml_estimators() -> dict[str, Any]:
+def _aggregate_overall(crit_preds: dict[str, np.ndarray]) -> np.ndarray:
+    """Aggregate 4 criterion predictions into Overall Band using official IELTS 0.5 rounding."""
+    n = len(next(iter(crit_preds.values())))
+    out = np.zeros(n, dtype=np.float64)
+    for i in range(n):
+        mean_score = sum(round_ielts_band(float(crit_preds[c][i])) for c in CRITERIA) / 4.0
+        out[i] = round_ielts_band(mean_score)
+    return out
+
+
+def _evaluate_four_criteria_cv(
+    X: np.ndarray,
+    y_crit: dict[str, np.ndarray],
+    y_overall: np.ndarray,
+    groups: np.ndarray,
+    estimator_name: str,
+    n_splits: int = 4,
+) -> tuple[dict[str, float], dict[str, dict[str, float]]]:
+    """Run GroupKFold CV predicting all 4 criteria independently, then aggregating Overall."""
+    gkf = GroupKFold(n_splits=n_splits)
+    oof_crit = {c: np.zeros(len(y_overall), dtype=np.float64) for c in CRITERIA}
+    for train_idx, test_idx in gkf.split(X, y_overall, groups):
+        for c in CRITERIA:
+            est = build_ml_estimators(random_state=RANDOM_STATE)[estimator_name]
+            est.fit(X[train_idx], y_crit[c][train_idx])
+            oof_crit[c][test_idx] = est.predict(X[test_idx])
+
+    per_crit_metrics = {c: _regression_metrics(y_crit[c], oof_crit[c]) for c in CRITERIA}
+    overall_preds = _aggregate_overall(oof_crit)
+    overall_metrics = _regression_metrics(y_overall, overall_preds)
+    return overall_metrics, per_crit_metrics
+
+
+def _run_nested_group_cv(
+    X: np.ndarray,
+    y_crit: dict[str, np.ndarray],
+    y_overall: np.ndarray,
+    groups: np.ndarray,
+    candidate_names: list[str],
+) -> dict[str, Any]:
+    """Nested GroupKFold (outer=4, inner=3) so model selection stays inside the training fold."""
+    outer = GroupKFold(n_splits=4)
+    oof_crit = {c: np.zeros(len(y_overall), dtype=np.float64) for c in CRITERIA}
+    selected_per_fold: list[str] = []
+
+    for train_idx, test_idx in outer.split(X, y_overall, groups):
+        X_tr, g_tr, y_ov_tr = X[train_idx], groups[train_idx], y_overall[train_idx]
+        y_c_tr = {c: y_crit[c][train_idx] for c in CRITERIA}
+        best_cand = candidate_names[0]
+        best_key = (-999.0, -999.0)
+        for cand in candidate_names:
+            ov_m, _ = _evaluate_four_criteria_cv(X_tr, y_c_tr, y_ov_tr, g_tr, cand, n_splits=3)
+            key = (ov_m["qwk"], -ov_m["rmse"])
+            if key > best_key:
+                best_key = key
+                best_cand = cand
+        selected_per_fold.append(best_cand)
+        for c in CRITERIA:
+            est = build_ml_estimators(random_state=RANDOM_STATE)[best_cand]
+            est.fit(X_tr, y_c_tr[c])
+            oof_crit[c][test_idx] = est.predict(X[test_idx])
+
     return {
-        "linear_regression": LinearRegression(),
-        "random_forest": RandomForestRegressor(n_estimators=100, random_state=RANDOM_STATE),
-        "svr": make_pipeline(StandardScaler(), SVR(kernel="rbf")),
+        "scheme": "Nested GroupKFold (outer=4, inner=3, group=author_id)",
+        "selected_models_per_fold": selected_per_fold,
+        "overall": _regression_metrics(y_overall, _aggregate_overall(oof_crit)),
+        "per_criterion": {c: _regression_metrics(y_crit[c], oof_crit[c]) for c in CRITERIA},
     }
 
 
-def run_experiment_2_and_3(
+def run_experiment_2_3_4(
     essays: list[dict[str, Any]],
     tfidf_only: bool = False,
-) -> tuple[dict[str, Any], dict[str, Any]]:
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     primary_method = "tfidf" if tfidf_only else "sbert"
 
-    feature_rows: list[list[float]] = []
-    targets: list[float] = []
+    feature_rows_primary: list[list[float]] = []
+    feature_rows_tfidf: list[list[float]] = []
+    y_overall_list: list[float] = []
+    y_crit_lists: dict[str, list[float]] = {c: [] for c in CRITERIA}
     groups: list[str] = []
-    rule_preds: list[float] = []
+    rule_overall_preds: list[float] = []
+    rule_crit_preds: dict[str, list[float]] = {c: [] for c in CRITERIA}
     is_off_topic: list[bool] = []
 
     tfidf_sims: list[float] = []
@@ -223,15 +287,16 @@ def run_experiment_2_and_3(
         grammar = analyze_grammar(prep, use_languagetool=False)
         syntax = analyze_syntax(prep)
 
-        coherence = analyze_coherence(prep, embedding_method=primary_method)
+        coherence_primary = analyze_coherence(prep, embedding_method=primary_method)
         task_primary = analyze_task_response(
             rec["prompt"], prep, task_type=rec["task_type"], embedding_method=primary_method
         )
 
-        # Collect semantic relevance scores for Experiment 3.
         if primary_method == "tfidf":
+            coherence_tfidf = coherence_primary
             task_tfidf = task_primary
         else:
+            coherence_tfidf = analyze_coherence(prep, embedding_method="tfidf")
             task_tfidf = analyze_task_response(
                 rec["prompt"], prep, task_type=rec["task_type"], embedding_method="tfidf"
             )
@@ -240,50 +305,61 @@ def run_experiment_2_and_3(
         tfidf_sims.append(task_tfidf.prompt_essay_similarity)
         is_off_topic.append(bool(rec.get("is_off_topic", False)))
 
-        # Features & rule-based prediction for Experiment 2.
-        feats = extract_features(lexical, grammar, syntax, coherence, task_primary)
-        feature_rows.append([float(feats.get(name, 0.0)) for name in FEATURE_NAMES])
-        targets.append(float(rec["overall"]))
+        feats_primary = extract_features(lexical, grammar, syntax, coherence_primary, task_primary)
+        feats_tfidf = extract_features(lexical, grammar, syntax, coherence_tfidf, task_tfidf)
+        feature_rows_primary.append([float(feats_primary[name]) for name in FEATURE_NAMES])
+        feature_rows_tfidf.append([float(feats_tfidf[name]) for name in FEATURE_NAMES])
+
+        y_overall_list.append(float(rec["overall"]))
+        for c in CRITERIA:
+            y_crit_lists[c].append(float(rec[c]))
         groups.append(str(rec["author_id"]))
 
-        rule_score = predict_band_rule_based(lexical, grammar, syntax, coherence, task_primary)
-        rule_preds.append(rule_score.overall)
+        rule_score = predict_band_rule_based(lexical, grammar, syntax, coherence_primary, task_primary)
+        rule_overall_preds.append(rule_score.overall)
+        for c in CRITERIA:
+            rule_crit_preds[c].append(float(getattr(rule_score, c)))
 
-    X = np.asarray(feature_rows, dtype=np.float64)
-    y = np.asarray(targets, dtype=np.float64)
+    X = np.asarray(feature_rows_primary, dtype=np.float64)
+    X_tfidf = np.asarray(feature_rows_tfidf, dtype=np.float64)
+    y_overall = np.asarray(y_overall_list, dtype=np.float64)
+    y_crit = {c: np.asarray(y_crit_lists[c], dtype=np.float64) for c in CRITERIA}
     group_arr = np.asarray(groups)
 
-    # Experiment 2: Writer-grouped CV (GroupKFold n_splits=4 on author_id).
-    gkf = GroupKFold(n_splits=4)
+    # Experiment 2: 4-Criterion Prediction + Overall Aggregation (GroupKFold n_splits=4 on author_id).
     exp2_models: dict[str, dict[str, float]] = {
-        "rule_based": _regression_metrics(y, np.asarray(rule_preds, dtype=np.float64))
+        "rule_based": _regression_metrics(y_overall, np.asarray(rule_overall_preds, dtype=np.float64))
+    }
+    per_criterion_by_model: dict[str, dict[str, dict[str, float]]] = {
+        "rule_based": {
+            c: _regression_metrics(y_crit[c], np.asarray(rule_crit_preds[c], dtype=np.float64))
+            for c in CRITERIA
+        }
     }
 
-    oof_preds: dict[str, np.ndarray] = {
-        name: np.zeros(len(y), dtype=np.float64) for name in _build_ml_estimators()
-    }
-    for train_idx, test_idx in gkf.split(X, y, group_arr):
-        estimators = _build_ml_estimators()
-        for name, est in estimators.items():
-            est.fit(X[train_idx], y[train_idx])
-            oof_preds[name][test_idx] = est.predict(X[test_idx])
+    ml_names = list(build_ml_estimators(random_state=RANDOM_STATE).keys())
+    for name in ml_names:
+        ov_m, crit_m = _evaluate_four_criteria_cv(X, y_crit, y_overall, group_arr, name, n_splits=4)
+        exp2_models[name] = ov_m
+        per_criterion_by_model[name] = crit_m
 
-    for name, preds in oof_preds.items():
-        exp2_models[name] = _regression_metrics(y, preds)
+    # Unbiased Nested GroupKFold CV (model selection inside training fold)
+    nested_cv = _run_nested_group_cv(X, y_crit, y_overall, group_arr, ml_names)
 
-    # Select best ML model by highest QWK, breaking ties by lowest RMSE.
-    ml_names = ["linear_regression", "random_forest", "svr"]
+    # Select best ML estimator for deployment artifact (4 independent criterion models)
     best_name = max(ml_names, key=lambda n: (exp2_models[n]["qwk"], -exp2_models[n]["rmse"]))
-    best_estimator = _build_ml_estimators()[best_name]
-    best_estimator.fit(X, y)
+    criterion_models = train_criterion_models(X, y_crit, estimator_name=best_name, random_state=RANDOM_STATE)
 
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(
         {
-            "model": best_estimator,
+            "criterion_models": criterion_models,
             "feature_names": list(FEATURE_NAMES),
             "model_name": best_name,
+            "model_version": "band-model-v2",
             "cv_metrics": exp2_models[best_name],
+            "per_criterion_cv": per_criterion_by_model[best_name],
+            "nested_cv": nested_cv,
             "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
         },
         MODEL_PATH,
@@ -292,10 +368,60 @@ def run_experiment_2_and_3(
     exp2_result = {
         "dataset_size": len(essays),
         "unique_authors": len(set(groups)),
+        "feature_count": len(FEATURE_NAMES),
         "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+        "aggregation": "Independent 4-criterion prediction -> IELTS 0.5 rounded mean",
         "models": exp2_models,
+        "per_criterion": per_criterion_by_model,
+        "nested_cv": nested_cv,
         "best_ml_model": best_name,
+        "model_version": "band-model-v2",
         "saved_model_path": str(MODEL_PATH),
+    }
+
+    # Experiment 4: 6-Stage Ablation Study (using best ML estimator)
+    feat_idx = {name: i for i, name in enumerate(FEATURE_NAMES)}
+    ablation_configs: list[tuple[str, str, list[str], np.ndarray]] = [
+        ("A", "Lexical only", list(FEATURE_GROUPS["lexical"]), X_tfidf),
+        ("B", "Lexical + Grammar", list(FEATURE_GROUPS["lexical"] + FEATURE_GROUPS["grammar"]), X_tfidf),
+        (
+            "C",
+            "Lexical + Grammar + Syntax (T-unit/Clause)",
+            list(FEATURE_GROUPS["lexical"] + FEATURE_GROUPS["grammar"] + FEATURE_GROUPS["syntax"]),
+            X_tfidf,
+        ),
+        (
+            "D",
+            "C + Coherence (TF-IDF)",
+            list(
+                FEATURE_GROUPS["lexical"]
+                + FEATURE_GROUPS["grammar"]
+                + FEATURE_GROUPS["syntax"]
+                + FEATURE_GROUPS["coherence"]
+            ),
+            X_tfidf,
+        ),
+        ("E", "D + Task Response (TF-IDF)", list(FEATURE_NAMES), X_tfidf),
+        ("F", "Full Hybrid + Transformer (SBERT)", list(FEATURE_NAMES), X),
+    ]
+    ablation_results: list[dict[str, Any]] = []
+    for code, desc, cols, mat in ablation_configs:
+        col_indices = [feat_idx[c] for c in cols]
+        ov_m, _ = _evaluate_four_criteria_cv(
+            mat[:, col_indices], y_crit, y_overall, group_arr, best_name, n_splits=4
+        )
+        ablation_results.append(
+            {
+                "config": code,
+                "components": desc,
+                "feature_count": len(cols),
+                **ov_m,
+            }
+        )
+    exp4_result = {
+        "estimator": best_name,
+        "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+        "stages": ablation_results,
     }
 
     # Experiment 3: On-topic vs off-topic separation.
@@ -329,7 +455,7 @@ def run_experiment_2_and_3(
             "reason": "--tfidf-only flag set" if tfidf_only else f"SBERT unavailable (fallback used: {sbert_used_label})",
         }
 
-    return exp2_result, exp3_result
+    return exp2_result, exp3_result, exp4_result
 
 
 def _print_markdown_summary(results: dict[str, Any]) -> None:
@@ -352,13 +478,30 @@ def _print_markdown_summary(results: dict[str, Any]) -> None:
             f"{c['precision']:.4f} | {c['recall']:.4f} | {c['f1']:.4f} | {c['accuracy']:.4f} |"
         )
 
-    print("\n## Experiment 2: IELTS Band Prediction (GroupKFold on `author_id`, n_splits=4)\n")
-    print("| Method | MAE | RMSE | QWK |")
+    print(
+        f"\n## Experiment 2: 4-Criterion IELTS Band Prediction "
+        f"(GroupKFold on `author_id`, n_splits=4, {results['experiment_2_band_prediction']['feature_count']} features)\n"
+    )
+    print("| Method | Overall MAE | Overall RMSE | Overall QWK |")
     print("|---|---:|---:|---:|")
+    best_ml = results["experiment_2_band_prediction"]["best_ml_model"]
     for name, m in results["experiment_2_band_prediction"]["models"].items():
-        marker = " **(best ML)**" if name == results["experiment_2_band_prediction"]["best_ml_model"] else ""
+        marker = " **(best ML)**" if name == best_ml else ""
         print(f"| `{name}`{marker} | {m['mae']:.4f} | {m['rmse']:.4f} | {m['qwk']:.4f} |")
-    print(f"\nSaved best ML model to: `{results['experiment_2_band_prediction']['saved_model_path']}`")
+
+    print(f"\n### Per-Criterion CV Metrics (`{best_ml}`)\n")
+    print("| Criterion | MAE | RMSE | QWK |")
+    print("|---|---:|---:|---:|")
+    for c, m in results["experiment_2_band_prediction"]["per_criterion"][best_ml].items():
+        print(f"| `{c}` | {m['mae']:.4f} | {m['rmse']:.4f} | {m['qwk']:.4f} |")
+
+    ncv = results["experiment_2_band_prediction"]["nested_cv"]
+    print(
+        f"\n**Unbiased Nested GroupKFold CV ({ncv['scheme']}):** "
+        f"MAE={ncv['overall']['mae']:.4f}, RMSE={ncv['overall']['rmse']:.4f}, QWK={ncv['overall']['qwk']:.4f} "
+        f"(fold winners: {ncv['selected_models_per_fold']})"
+    )
+    print(f"Saved 4-criterion ML artifact (`band-model-v2`) to: `{results['experiment_2_band_prediction']['saved_model_path']}`")
 
     print("\n## Experiment 3: Semantic Relevance (On-topic vs Off-topic Separation)\n")
     print("| Method | Mean On-Topic | Mean Off-Topic | Margin (On - Off) | Accuracy (@0.30) |")
@@ -377,6 +520,15 @@ def _print_markdown_summary(results: dict[str, Any]) -> None:
             f"{sb['separation_margin']:.4f} | {sb['accuracy']:.4f} |"
         )
 
+    print(f"\n## Experiment 4: 6-Stage Ablation Study (`{results['experiment_4_ablation']['estimator']}`)\n")
+    print("| Config | Components | Features | MAE | RMSE | QWK |")
+    print("|---|---|---:|---:|---:|---:|")
+    for st in results["experiment_4_ablation"]["stages"]:
+        print(
+            f"| {st['config']} | {st['components']} | {st['feature_count']} | "
+            f"{st['mae']:.4f} | {st['rmse']:.4f} | {st['qwk']:.4f} |"
+        )
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run IELTS Writing Analyzer evaluation benchmark.")
@@ -391,13 +543,16 @@ def main() -> None:
     grammar_records = json.loads(GRAMMAR_PATH.read_text(encoding="utf-8"))
 
     exp1 = run_experiment_1_grammar(grammar_records)
-    exp2, exp3 = run_experiment_2_and_3(essays, tfidf_only=args.tfidf_only)
+    exp2, exp3, exp4 = run_experiment_2_3_4(essays, tfidf_only=args.tfidf_only)
 
     results = {
         "random_state": RANDOM_STATE,
+        "feature_count": len(FEATURE_NAMES),
+        "feature_names": list(FEATURE_NAMES),
         "experiment_1_grammar": exp1,
         "experiment_2_band_prediction": exp2,
         "experiment_3_semantic_relevance": exp3,
+        "experiment_4_ablation": exp4,
     }
 
     RESULTS_PATH.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")

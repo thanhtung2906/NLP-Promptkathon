@@ -1,5 +1,55 @@
 {
   "random_state": 42,
+  "feature_count": 47,
+  "feature_names": [
+    "word_count",
+    "unique_words",
+    "academic_word_ratio",
+    "ttr",
+    "mtld",
+    "mattr",
+    "hdd",
+    "vocabulary_diversity",
+    "advanced_word_ratio",
+    "repeated_word_count",
+    "collocation_count",
+    "total_errors",
+    "error_rate_per_100_words",
+    "error_category_count",
+    "total_sentences",
+    "avg_sentence_length",
+    "simple_ratio",
+    "compound_ratio",
+    "complex_ratio",
+    "subordinate_clause_count",
+    "passive_voice_ratio",
+    "structure_diversity",
+    "mlt",
+    "mlc",
+    "clauses_per_t_unit",
+    "dependent_clauses_per_clause",
+    "subordination_index",
+    "paragraph_count",
+    "paragraph_structure_score",
+    "linking_word_count",
+    "linking_category_count",
+    "linking_words_score",
+    "avg_adjacent_similarity",
+    "intra_paragraph_similarity",
+    "semantic_similarity_score",
+    "logical_flow_score",
+    "coherence_alert_count",
+    "repetition_alert_count",
+    "topic_shift_alert_count",
+    "prompt_essay_similarity",
+    "keyword_coverage_ratio",
+    "word_count_ratio",
+    "meets_word_count",
+    "has_thesis_signal",
+    "has_supporting_examples",
+    "avg_paragraph_relevance",
+    "off_topic_warning"
+  ],
   "experiment_1_grammar": {
     "dataset_size": 32,
     "custom_rule_based": {
@@ -196,7 +246,9 @@
   "experiment_2_band_prediction": {
     "dataset_size": 24,
     "unique_authors": 12,
+    "feature_count": 47,
     "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+    "aggregation": "Independent 4-criterion prediction -> IELTS 0.5 rounded mean",
     "models": {
       "rule_based": {
         "mae": 0.8958,
@@ -204,22 +256,203 @@
         "qwk": 0.5205
       },
       "linear_regression": {
-        "mae": 1.5208,
-        "rmse": 2.0078,
-        "qwk": 0.2944
+        "mae": 1.3333,
+        "rmse": 1.6457,
+        "qwk": 0.4568
+      },
+      "ridge": {
+        "mae": 0.6667,
+        "rmse": 0.8416,
+        "qwk": 0.7792
       },
       "random_forest": {
-        "mae": 0.75,
-        "rmse": 0.8898,
-        "qwk": 0.723
+        "mae": 0.7292,
+        "rmse": 0.8956,
+        "qwk": 0.707
+      },
+      "gradient_boosting": {
+        "mae": 0.6458,
+        "rmse": 0.784,
+        "qwk": 0.8182
       },
       "svr": {
-        "mae": 0.9792,
-        "rmse": 1.1502,
-        "qwk": 0.4275
+        "mae": 1.0,
+        "rmse": 1.1815,
+        "qwk": 0.39
       }
     },
-    "best_ml_model": "random_forest",
+    "per_criterion": {
+      "rule_based": {
+        "task_response": {
+          "mae": 1.0833,
+          "rmse": 1.2332,
+          "qwk": 0.5982
+        },
+        "coherence_cohesion": {
+          "mae": 0.9167,
+          "rmse": 1.1087,
+          "qwk": 0.41
+        },
+        "lexical_resource": {
+          "mae": 0.9375,
+          "rmse": 1.1502,
+          "qwk": 0.4848
+        },
+        "grammatical_range": {
+          "mae": 0.875,
+          "rmse": 1.0206,
+          "qwk": 0.6154
+        }
+      },
+      "linear_regression": {
+        "task_response": {
+          "mae": 1.8958,
+          "rmse": 2.58,
+          "qwk": 0.0371
+        },
+        "coherence_cohesion": {
+          "mae": 1.1875,
+          "rmse": 1.3957,
+          "qwk": 0.534
+        },
+        "lexical_resource": {
+          "mae": 1.2917,
+          "rmse": 1.5411,
+          "qwk": 0.5644
+        },
+        "grammatical_range": {
+          "mae": 1.2917,
+          "rmse": 1.5478,
+          "qwk": 0.5474
+        }
+      },
+      "ridge": {
+        "task_response": {
+          "mae": 1.0208,
+          "rmse": 1.4825,
+          "qwk": 0.57
+        },
+        "coherence_cohesion": {
+          "mae": 0.5833,
+          "rmse": 0.7906,
+          "qwk": 0.7897
+        },
+        "lexical_resource": {
+          "mae": 0.7292,
+          "rmse": 0.872,
+          "qwk": 0.8035
+        },
+        "grammatical_range": {
+          "mae": 0.6875,
+          "rmse": 0.8478,
+          "qwk": 0.8023
+        }
+      },
+      "random_forest": {
+        "task_response": {
+          "mae": 1.0833,
+          "rmse": 1.5138,
+          "qwk": 0.519
+        },
+        "coherence_cohesion": {
+          "mae": 0.6458,
+          "rmse": 0.8354,
+          "qwk": 0.7042
+        },
+        "lexical_resource": {
+          "mae": 0.7083,
+          "rmse": 0.9014,
+          "qwk": 0.7406
+        },
+        "grammatical_range": {
+          "mae": 0.6042,
+          "rmse": 0.7971,
+          "qwk": 0.7766
+        }
+      },
+      "gradient_boosting": {
+        "task_response": {
+          "mae": 1.2083,
+          "rmse": 1.6833,
+          "qwk": 0.4788
+        },
+        "coherence_cohesion": {
+          "mae": 0.4792,
+          "rmse": 0.6038,
+          "qwk": 0.8757
+        },
+        "lexical_resource": {
+          "mae": 0.7292,
+          "rmse": 0.9298,
+          "qwk": 0.7824
+        },
+        "grammatical_range": {
+          "mae": 0.6458,
+          "rmse": 0.8354,
+          "qwk": 0.8058
+        }
+      },
+      "svr": {
+        "task_response": {
+          "mae": 1.2292,
+          "rmse": 1.6425,
+          "qwk": 0.2505
+        },
+        "coherence_cohesion": {
+          "mae": 0.8125,
+          "rmse": 1.0155,
+          "qwk": 0.4979
+        },
+        "lexical_resource": {
+          "mae": 0.9792,
+          "rmse": 1.1319,
+          "qwk": 0.4721
+        },
+        "grammatical_range": {
+          "mae": 1.0625,
+          "rmse": 1.2033,
+          "qwk": 0.395
+        }
+      }
+    },
+    "nested_cv": {
+      "scheme": "Nested GroupKFold (outer=4, inner=3, group=author_id)",
+      "selected_models_per_fold": [
+        "ridge",
+        "ridge",
+        "ridge",
+        "ridge"
+      ],
+      "overall": {
+        "mae": 0.6667,
+        "rmse": 0.8416,
+        "qwk": 0.7792
+      },
+      "per_criterion": {
+        "task_response": {
+          "mae": 1.0208,
+          "rmse": 1.4825,
+          "qwk": 0.57
+        },
+        "coherence_cohesion": {
+          "mae": 0.5833,
+          "rmse": 0.7906,
+          "qwk": 0.7897
+        },
+        "lexical_resource": {
+          "mae": 0.7292,
+          "rmse": 0.872,
+          "qwk": 0.8035
+        },
+        "grammatical_range": {
+          "mae": 0.6875,
+          "rmse": 0.8478,
+          "qwk": 0.8023
+        }
+      }
+    },
+    "best_ml_model": "gradient_boosting",
+    "model_version": "band-model-v2",
     "saved_model_path": "/home/xuanthu/Data/NLP/ielts-writing-analyzer/backend/data/band_model.joblib"
   },
   "experiment_3_semantic_relevance": {
@@ -242,5 +475,59 @@
       "on_topic_count": 22,
       "off_topic_count": 2
     }
+  },
+  "experiment_4_ablation": {
+    "estimator": "gradient_boosting",
+    "cv_scheme": "GroupKFold(n_splits=4, group=author_id)",
+    "stages": [
+      {
+        "config": "A",
+        "components": "Lexical only",
+        "feature_count": 11,
+        "mae": 0.5417,
+        "rmse": 0.75,
+        "qwk": 0.8476
+      },
+      {
+        "config": "B",
+        "components": "Lexical + Grammar",
+        "feature_count": 14,
+        "mae": 0.4792,
+        "rmse": 0.6997,
+        "qwk": 0.8586
+      },
+      {
+        "config": "C",
+        "components": "Lexical + Grammar + Syntax (T-unit/Clause)",
+        "feature_count": 27,
+        "mae": 0.5208,
+        "rmse": 0.7569,
+        "qwk": 0.8375
+      },
+      {
+        "config": "D",
+        "components": "C + Coherence (TF-IDF)",
+        "feature_count": 39,
+        "mae": 0.6042,
+        "rmse": 0.7706,
+        "qwk": 0.8329
+      },
+      {
+        "config": "E",
+        "components": "D + Task Response (TF-IDF)",
+        "feature_count": 47,
+        "mae": 0.6667,
+        "rmse": 0.878,
+        "qwk": 0.7692
+      },
+      {
+        "config": "F",
+        "components": "Full Hybrid + Transformer (SBERT)",
+        "feature_count": 47,
+        "mae": 0.6458,
+        "rmse": 0.784,
+        "qwk": 0.8182
+      }
+    ]
   }
 }

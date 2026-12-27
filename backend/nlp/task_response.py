@@ -80,6 +80,68 @@ def _extract_prompt_keywords(prompt: str) -> list[str]:
     return keywords
 
 
+_TASK1_CHART_TYPES: list[tuple[str, str]] = [
+    ("bar_chart", r"\bbar\s+charts?\b"),
+    ("line_graph", r"\bline\s+graphs?\b"),
+    ("pie_chart", r"\bpie\s+charts?\b"),
+    ("table", r"\btables?\b"),
+    ("map", r"\bmaps?\b"),
+    ("process_diagram", r"\b(process|diagram|flow\s*chart|stages?)\b"),
+    ("chart_general", r"\b(chart|graph)\b"),
+]
+
+_TASK1_TREND_RE = re.compile(
+    r"\b(increase[ds]?|rose|risen|grew|growth|decline[ds]?|fell|dropped|peak(?:ed)?|"
+    r"fluctuat(?:ed|ions?)|remain(?:ed)?\s+(?:stable|constant|the\s+most)|surged|upward|downward|trajectory)\b",
+    re.IGNORECASE,
+)
+_TASK1_DATA_RE = re.compile(r"\b\d+(?:\.\d+)?%|\b\d{4}\b|\b(percent|percentage|threefold|twofold|double[ds]?|half|quarter)\b", re.IGNORECASE)
+_TASK1_COMPARISON_RE = re.compile(
+    r"\b(higher|lower|more\s+than|less\s+than|compared\s+(?:with|to)|whereas|while|by\s+contrast|conversely|highest|lowest|most\s+popular)\b",
+    re.IGNORECASE,
+)
+
+_TASK2_PROMPT_TYPES: list[tuple[str, str]] = [
+    ("advantages_disadvantages", r"\b(advantages?|disadvantages?|outweigh|drawbacks?|benefits?)\b"),
+    ("discussion", r"\b(discuss\s+both|both\s+views|both\s+sides)\b"),
+    ("problem_solution", r"\b(problems?|causes?|solutions?|measures?)\b"),
+    ("opinion", r"\b(agree\s+or\s+disagree|to\s+what\s+extent|your\s+opinion)\b"),
+]
+_TASK2_CONCLUSION_RE = re.compile(r"\b(in\s+conclusion|to\s+conclude|to\s+sum\s+up|to\s+summarize)\b", re.IGNORECASE)
+
+
+def _analyze_task1_signals(prompt: str, text: str) -> tuple[str, dict[str, bool]]:
+    chart_type = "chart_general"
+    for label, pat in _TASK1_CHART_TYPES:
+        if re.search(pat, prompt, re.IGNORECASE):
+            chart_type = label
+            break
+    signals = {
+        "has_overview": _has_any_marker(text, THESIS_MARKERS["task1"]),
+        "has_trend_language": bool(_TASK1_TREND_RE.search(text)),
+        "has_data_figures": bool(_TASK1_DATA_RE.search(text)),
+        "has_comparisons": bool(_TASK1_COMPARISON_RE.search(text)),
+    }
+    return chart_type, signals
+
+
+def _analyze_task2_signals(prompt: str, text: str) -> tuple[str, dict[str, bool]]:
+    prompt_type = "two_part_or_general"
+    for label, pat in _TASK2_PROMPT_TYPES:
+        if re.search(pat, prompt, re.IGNORECASE):
+            prompt_type = label
+            break
+    signals = {
+        "has_clear_position": _has_any_marker(text, THESIS_MARKERS["task2"]),
+        "has_supporting_evidence": _has_any_marker(text, SUPPORTING_MARKERS),
+        "has_conclusion": bool(_TASK2_CONCLUSION_RE.search(text)),
+        "has_counterpoint_or_balance": bool(
+            re.search(r"\b(however|although|nevertheless|on\s+the\s+other\s+hand|critics\s+argue|while)\b", text, re.IGNORECASE)
+        ),
+    }
+    return prompt_type, signals
+
+
 def _has_any_marker(text: str, markers: list[str]) -> bool:
     """Case-insensitive check for phrases/markers using word boundaries for word markers."""
     lower = text.lower()
@@ -122,9 +184,16 @@ def analyze_task_response(
     word_count = len(essay.word_tokens)
     meets_word_count = word_count >= min_word_target
 
-    markers = THESIS_MARKERS.get(task_type, THESIS_MARKERS["task2"])
-    has_thesis_signal = _has_any_marker(essay.cleaned_text, markers)
-    has_supporting_examples = _has_any_marker(essay.cleaned_text, SUPPORTING_MARKERS)
+    if task_type == "task1":
+        prompt_category, task_specific_signals = _analyze_task1_signals(prompt, essay.cleaned_text)
+        has_thesis_signal = task_specific_signals["has_overview"]
+        has_supporting_examples = (
+            task_specific_signals["has_data_figures"] or _has_any_marker(essay.cleaned_text, SUPPORTING_MARKERS)
+        )
+    else:
+        prompt_category, task_specific_signals = _analyze_task2_signals(prompt, essay.cleaned_text)
+        has_thesis_signal = task_specific_signals["has_clear_position"]
+        has_supporting_examples = task_specific_signals["has_supporting_evidence"]
 
     off_topic_warning = prompt_essay_similarity < 0.30 and keyword_coverage_ratio < 0.35
 
@@ -177,6 +246,8 @@ def analyze_task_response(
         has_supporting_examples=has_supporting_examples,
         paragraph_relevances=paragraph_relevances,
         off_topic_warning=off_topic_warning,
+        prompt_category=prompt_category,
+        task_specific_signals=task_specific_signals,
         embedding_method=used_method,
         feedback=feedback,
     )
