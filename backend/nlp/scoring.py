@@ -491,6 +491,57 @@ def _build_summary_feedback(
     return actions[:4]
 
 
+def _predict_criterion_score(estimator: Any, vec: np.ndarray, z_clip: float = 2.5) -> float:
+    """Predict a single criterion score, winsorizing standardized z-scores for RBF SVR
+    so extreme out-of-distribution essays (Band 3-4 or 8.5+) cannot collapse back to the intercept.
+    """
+    steps = getattr(estimator, "named_steps", None)
+    if steps and "standardscaler" in steps and "svr" in steps:
+        z = steps["standardscaler"].transform(vec)
+        z = np.clip(z, -z_clip, z_clip)
+        return float(steps["svr"].predict(z)[0])
+    return float(estimator.predict(vec)[0])
+
+
+def _apply_ml_guardrails(raw: dict[str, float], feats: dict[str, float]) -> dict[str, float]:
+    """Apply official IELTS rubric caps for extreme cases underrepresented in training data
+    (off-topic essays, severe under-length, heavy grammar breakdown, minimal vocabulary).
+    """
+    out = dict(raw)
+
+    # Off-topic response (IELTS TR Band 3-4 descriptor)
+    if feats["off_topic_warning"] > 0.5:
+        out["task_response"] = min(out["task_response"], 3.5)
+
+    # Under-length penalty on Task Response
+    wcr = feats["word_count_ratio"]
+    if wcr < 0.55:
+        out["task_response"] = min(out["task_response"], 4.5)
+    elif wcr < 0.80:
+        out["task_response"] = min(out["task_response"], 5.0)
+    elif wcr < 0.92:
+        out["task_response"] = min(out["task_response"], 6.0)
+
+    # Severe coherence disruption (frequent topic shifts / repetition alerts)
+    if feats["coherence_alert_count"] >= 5.0:
+        out["coherence_cohesion"] = min(out["coherence_cohesion"], 4.5)
+
+    # Severe grammar error density (IELTS GRA Band 4-5 descriptors)
+    err_rate = feats["error_rate_per_100_words"]
+    if err_rate >= 7.0:
+        out["grammatical_range"] = min(out["grammatical_range"], 4.0)
+    elif err_rate >= 4.5:
+        out["grammatical_range"] = min(out["grammatical_range"], 4.5)
+    elif err_rate >= 3.0:
+        out["grammatical_range"] = min(out["grammatical_range"], 5.5)
+
+    # Minimal vocabulary range (near-zero academic vocabulary + low lexical diversity)
+    if feats["academic_word_ratio"] < 0.01 and feats["mtld"] < 65.0:
+        out["lexical_resource"] = min(out["lexical_resource"], 4.5)
+
+    return out
+
+
 def predict_band(
     lexical: LexicalResult,
     grammar: GrammarResult,
@@ -527,10 +578,15 @@ def predict_band(
 
             if isinstance(artifact, dict) and "criterion_models" in artifact:
                 cmodels = artifact["criterion_models"]
-                tr = round_ielts_band(float(cmodels["task_response"].predict(vec)[0]))
-                cc = round_ielts_band(float(cmodels["coherence_cohesion"].predict(vec)[0]))
-                lr = round_ielts_band(float(cmodels["lexical_resource"].predict(vec)[0]))
-                gra = round_ielts_band(float(cmodels["grammatical_range"].predict(vec)[0]))
+                raw = {
+                    crit: _predict_criterion_score(cmodels[crit], vec)
+                    for crit in CRITERIA
+                }
+                raw = _apply_ml_guardrails(raw, feats)
+                tr = round_ielts_band(raw["task_response"])
+                cc = round_ielts_band(raw["coherence_cohesion"])
+                lr = round_ielts_band(raw["lexical_resource"])
+                gra = round_ielts_band(raw["grammatical_range"])
                 overall = round_ielts_band((tr + cc + lr + gra) / 4.0)
                 scores = CriterionScores(
                     task_response=tr,

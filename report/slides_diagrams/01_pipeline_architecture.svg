@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#F8FAFC" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#059669" stroke="none" stroke-width="0"/>
+<rect x="48" y="30" width="267" height="30" rx="15" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="181.5" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">SƠ ĐỒ 1 / 3 · KIẾN TRÚC HỆ THỐNG</text>
+<text x="48" y="96" font-family="Noto Sans" font-size="32" font-weight="800" fill="#0F172A" text-anchor="start">Quy Trình Xử Lý End-to-End: Từ Bài Viết Đầu Vào Đến Điểm Band</text>
+<text x="48" y="126" font-family="Noto Sans" font-size="16" font-weight="400" fill="#475569" text-anchor="start">Single-pass spaCy → 5 module NLP trích xuất 47 đặc trưng → Chấm điểm kép (4× SVR &amp; Rule-based) → Báo cáo trực quan</text>
+<rect x="1369" y="30" width="183" height="30" rx="15" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="1460.5" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">4× SVR · QWK 0.4676</text>
+<rect x="1233" y="30" width="126" height="30" rx="15" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.2"/><text x="1296.0" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#4F46E5" text-anchor="middle">47 Đặc trưng</text>
+<rect x="1097" y="30" width="126" height="30" rx="15" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/><text x="1160.0" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#2563EB" text-anchor="middle">6 Module NLP</text>
+<line x1="48" y1="146" x2="1552" y2="146" stroke="#E2E8F0" stroke-width="1.5"/>
+<rect x="48" y="170" width="690" height="148" rx="16" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="2"/>
+<rect x="48" y="170" width="10" height="148" rx="4" fill="#059669" stroke="none" stroke-width="1.5"/>
+<rect x="74" y="186" width="155" height="26" rx="13" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="151.5" y="203.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#059669" text-anchor="middle">BƯỚC 1 · ĐẦU VÀO</text>
+<text x="716" y="204" font-family="Noto Sans Mono" font-size="13" font-weight="600" fill="#64748B" text-anchor="end">POST /api/analyze</text>
+<text x="74" y="238" font-family="Noto Sans" font-size="20" font-weight="700" fill="#0F172A" text-anchor="start">Đề bài + Bài viết IELTS + Ảnh biểu đồ (tùy chọn)</text>
+<text x="74" y="268" font-family="Noto Sans" font-size="14" font-weight="400" fill="#475569" text-anchor="start">• Đề bài (prompt), Bài viết (essay), Loại đề (Task 1 / Task 2), Chế độ chấm (ML / Rule-based)</text>
+<text x="74" y="292" font-family="Noto Sans" font-size="14" font-weight="400" fill="#475569" text-anchor="start">• Upload/Dán ảnh biểu đồ Task 1 (PNG/JPG/WEBP ≤ 5MB) qua POST /api/upload-prompt-image</text>
+<line x1="742" y1="244.0" x2="854" y2="244.0" stroke="#059669" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+<text x="798" y="232.0" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">JSON</text>
+<rect x="862" y="170" width="690" height="148" rx="16" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+<rect x="862" y="170" width="10" height="148" rx="4" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<rect x="888" y="186" width="230" height="26" rx="13" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/><text x="1003.0" y="203.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#2563EB" text-anchor="middle">BƯỚC 2 · TIỀN XỬ LÝ (1 LƯỢT)</text>
+<text x="1530" y="204" font-family="Noto Sans Mono" font-size="13" font-weight="600" fill="#64748B" text-anchor="end">preprocess.py</text>
+<text x="888" y="238" font-family="Noto Sans" font-size="20" font-weight="700" fill="#0F172A" text-anchor="start">Làm sạch văn bản &amp; Phân tích spaCy en_core_web_sm</text>
+<text x="888" y="268" font-family="Noto Sans" font-size="14" font-weight="400" fill="#475569" text-anchor="start">• Tách đoạn thông minh: hỗ trợ cả \n\n và \n đơn (khi dòng dài ≥ 80 ký tự khi dán từ Word)</text>
+<text x="888" y="292" font-family="Noto Sans" font-size="14" font-weight="400" fill="#475569" text-anchor="start">• Chạy spaCy 1 lần duy nhất: Token, Lemma, POS, Dependency Tree, Morphology dùng chung</text>
+<line x1="800.0" y1="320" x2="800.0" y2="360" stroke="#64748B" stroke-width="2.2" marker-end="url(#arrow)"/>
+<rect x="535" y="326" width="530" height="26" rx="13" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="800.0" y="344" font-family="Noto Sans" font-size="12.5" font-weight="700" fill="#475569" text-anchor="middle">BƯỚC 3 · 5 MODULE NLP SONG SONG (TRÍCH 47 ĐẶC TRƯNG)</text>
+<rect x="48.0" y="368" width="286.4" height="206" rx="14" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.8"/>
+<rect x="48.0" y="368" width="286.4" height="6" rx="3" fill="#059669" stroke="none" stroke-width="1.5"/>
+<rect x="62.0" y="384" width="104" height="24" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="114.0" y="400.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#059669" text-anchor="middle">11 đặc trưng</text>
+<text x="320.4" y="400" font-family="Noto Sans Mono" font-size="12" font-weight="400" fill="#64748B" text-anchor="end">lexical.py</text>
+<text x="62.0" y="433" font-family="Noto Sans" font-size="17.5" font-weight="800" fill="#0F172A" text-anchor="start">Lexical Resource</text>
+<text x="62.0" y="462" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• 576 gốc từ Coxhead AWL</text>
+<text x="62.0" y="484" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• TTR, MTLD (≤150), MATTR</text>
+<text x="62.0" y="506" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• HD-D (mẫu 42), Từ lặp</text>
+<text x="62.0" y="528" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• WordNet đồng nghĩa POS</text>
+<text x="62.0" y="550" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Collocations &amp; TF-IDF</text>
+<line x1="191.2" y1="574" x2="191.2" y2="594" stroke="#CBD5E1" stroke-width="2"/>
+<rect x="352.4" y="368" width="286.4" height="206" rx="14" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.8"/>
+<rect x="352.4" y="368" width="286.4" height="6" rx="3" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<rect x="366.4" y="384" width="104" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/><text x="418.4" y="400.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#2563EB" text-anchor="middle">3 đặc trưng</text>
+<text x="624.8" y="400" font-family="Noto Sans Mono" font-size="12" font-weight="400" fill="#64748B" text-anchor="end">grammar.py</text>
+<text x="366.4" y="433" font-family="Noto Sans" font-size="17.5" font-weight="800" fill="#0F172A" text-anchor="start">Grammar Checker</text>
+<text x="366.4" y="462" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• 8 nhóm lỗi ngữ pháp</text>
+<text x="366.4" y="484" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Luật POS + Dep + Morph</text>
+<text x="366.4" y="506" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Định vị start/end_char</text>
+<text x="366.4" y="528" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• F1 = 89.4% (0% FPR sạch)</text>
+<text x="366.4" y="550" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Gợi ý sửa từng lỗi cụ thể</text>
+<line x1="495.59999999999997" y1="574" x2="495.59999999999997" y2="594" stroke="#CBD5E1" stroke-width="2"/>
+<rect x="656.8" y="368" width="286.4" height="206" rx="14" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.8"/>
+<rect x="656.8" y="368" width="286.4" height="6" rx="3" fill="#4F46E5" stroke="none" stroke-width="1.5"/>
+<rect x="670.8" y="384" width="104" height="24" rx="12" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.2"/><text x="722.8" y="400.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#4F46E5" text-anchor="middle">13 đặc trưng</text>
+<text x="929.1999999999999" y="400" font-family="Noto Sans Mono" font-size="12" font-weight="400" fill="#64748B" text-anchor="end">syntax.py</text>
+<text x="670.8" y="433" font-family="Noto Sans" font-size="17.5" font-weight="800" fill="#0F172A" text-anchor="start">Syntax &amp; T-unit</text>
+<text x="670.8" y="462" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Câu đơn / ghép / phức</text>
+<text x="670.8" y="484" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Mệnh đề phụ, Câu bị động</text>
+<text x="670.8" y="506" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Shannon Entropy cấu trúc</text>
+<text x="670.8" y="528" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Độ dài T-unit (MLT, MLC)</text>
+<text x="670.8" y="550" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Chỉ số C/T, DC/C, Sub.</text>
+<line x1="800.0" y1="574" x2="800.0" y2="594" stroke="#CBD5E1" stroke-width="2"/>
+<rect x="961.1999999999999" y="368" width="286.4" height="206" rx="14" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.8"/>
+<rect x="961.1999999999999" y="368" width="286.4" height="6" rx="3" fill="#7C3AED" stroke="none" stroke-width="1.5"/>
+<rect x="975.1999999999999" y="384" width="104" height="24" rx="12" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.2"/><text x="1027.1999999999998" y="400.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#7C3AED" text-anchor="middle">12 đặc trưng</text>
+<text x="1233.6" y="400" font-family="Noto Sans Mono" font-size="12" font-weight="400" fill="#64748B" text-anchor="end">coherence.py</text>
+<text x="975.1999999999999" y="433" font-family="Noto Sans" font-size="17.5" font-weight="800" fill="#0F172A" text-anchor="start">Coherence (4 nhóm)</text>
+<text x="975.1999999999999" y="462" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Bố cục đoạn văn (20%)</text>
+<text x="975.1999999999999" y="484" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Từ nối 6 nhóm (20%)</text>
+<text x="975.1999999999999" y="506" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• SBERT nội đoạn (30%)</text>
+<text x="975.1999999999999" y="528" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Mạch logic &amp; flow (30%)</text>
+<text x="975.1999999999999" y="550" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Nhận diện Intro/Overview</text>
+<line x1="1104.3999999999999" y1="574" x2="1104.3999999999999" y2="594" stroke="#CBD5E1" stroke-width="2"/>
+<rect x="1265.6" y="368" width="286.4" height="206" rx="14" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.8"/>
+<rect x="1265.6" y="368" width="286.4" height="6" rx="3" fill="#D97706" stroke="none" stroke-width="1.5"/>
+<rect x="1279.6" y="384" width="104" height="24" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/><text x="1331.6" y="400.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#D97706" text-anchor="middle">8 đặc trưng</text>
+<text x="1538.0" y="400" font-family="Noto Sans Mono" font-size="12" font-weight="400" fill="#64748B" text-anchor="end">task_response.py</text>
+<text x="1279.6" y="433" font-family="Noto Sans" font-size="17.5" font-weight="800" fill="#0F172A" text-anchor="start">Task Response</text>
+<text x="1279.6" y="462" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• SBERT Prompt ↔ Essay</text>
+<text x="1279.6" y="484" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Tương đồng từng đoạn</text>
+<text x="1279.6" y="506" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Độ phủ từ khóa &amp; số từ</text>
+<text x="1279.6" y="528" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Tách Task 1 vs Task 2</text>
+<text x="1279.6" y="550" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Cảnh báo lạc đề (100%)</text>
+<line x1="1408.8" y1="574" x2="1408.8" y2="594" stroke="#CBD5E1" stroke-width="2"/>
+<line x1="191.2" y1="594" x2="1408.8" y2="594" stroke="#CBD5E1" stroke-width="2"/>
+<line x1="800.0" y1="594" x2="800.0" y2="628" stroke="#059669" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+<rect x="560" y="582" width="480" height="26" rx="13" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+<text x="800.0" y="599" font-family="Noto Sans" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">extract_features() → Vector 47 đặc trưng số thực đồng bộ</text>
+<rect x="48" y="636" width="470" height="198" rx="16" fill="#ECFDF5" stroke="#059669" stroke-width="2.4"/>
+<rect x="66" y="652" width="225" height="26" rx="13" fill="#059669" stroke="#059669" stroke-width="1.2"/><text x="178.5" y="669.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">BƯỚC 4A · ML MODEL (CHÍNH)</text>
+<text x="500" y="669" font-family="Noto Sans Mono" font-size="12" font-weight="400" fill="#059669" text-anchor="end">band_model.joblib</text>
+<text x="66" y="704" font-family="Noto Sans" font-size="18.5" font-weight="800" fill="#0F172A" text-anchor="start">4× SVR (RBF) Độc Lập · 1,000 Bài Thực</text>
+<text x="66" y="732" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#0F172A" text-anchor="start">• StandardScaler → 4 mô hình SVR dự đoán riêng:</text>
+<text x="78" y="755" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#059669" text-anchor="start">Task Response · Coherence · Lexical · Grammar</text>
+<text x="66" y="780" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• Overall = làm tròn 0.5 trung bình 4 tiêu chí</text>
+<text x="66" y="806" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#059669" text-anchor="start">GroupKFold QWK = 0.4676 · MAE = 0.974</text>
+<rect x="536" y="636" width="396" height="198" rx="16" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.8" stroke-dasharray="6,4"/>
+<rect x="554" y="652" width="250" height="26" rx="13" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/><text x="679.0" y="669.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#D97706" text-anchor="middle">BƯỚC 4B · RULE-BASED (BASELINE)</text>
+<text x="554" y="704" font-family="Noto Sans" font-size="18.5" font-weight="800" fill="#0F172A" text-anchor="start">Công Thức Rubric Minh Bạch</text>
+<text x="554" y="732" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• Tính điểm trực tiếp từ trọng số các chỉ số</text>
+<text x="554" y="756" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• Áp trần phạt độ dài (&lt;150 / &lt;250 từ)</text>
+<text x="554" y="780" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• Sinh nhận xét định lượng cụ thể từng lỗi</text>
+<text x="554" y="806" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#D97706" text-anchor="start">Baseline QWK = 0.1488 · MAE = 1.340</text>
+<line x1="936" y1="735.0" x2="1010" y2="735.0" stroke="#059669" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+<rect x="1018" y="636" width="534" height="198" rx="16" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+<rect x="1018" y="636" width="10" height="198" rx="4" fill="#0F172A" stroke="none" stroke-width="1.5"/>
+<rect x="1042" y="652" width="225" height="26" rx="13" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/><text x="1154.5" y="669.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#0F172A" text-anchor="middle">BƯỚC 5 · KẾT QUẢ &amp; LƯU TRỮ</text>
+<text x="1532" y="669" font-family="Noto Sans Mono" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="end">React + SQLite</text>
+<text x="1042" y="704" font-family="Noto Sans" font-size="18.5" font-weight="800" fill="#0F172A" text-anchor="start">Giao Diện Chấm Điểm &amp; Lịch Sử Bài Làm</text>
+<text x="1042" y="732" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• Điểm Overall + 4 thẻ tiêu chí (TR → CC → LR → GRA)</text>
+<text x="1042" y="756" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• Bài viết Highlight lỗi + chế độ Show fixes trực tiếp</text>
+<text x="1042" y="780" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• 4 tab phân tích chi tiết + biểu đồ Chart.js (Bar/Doughnut)</text>
+<text x="1042" y="806" font-family="Noto Sans" font-size="13.5" font-weight="600" fill="#0F172A" text-anchor="start">• Tự động lưu lịch sử vào backend/data/history.db</text>
+<line x1="48" y1="854" x2="1552" y2="854" stroke="#E2E8F0" stroke-width="1"/><text x="48" y="880" font-family="Noto Sans" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">Nguồn: backend/main.py, backend/nlp/* (phiên bản model band-model-v3-real1000)</text><text x="1552" y="880" font-family="Noto Sans" font-size="13" font-weight="600" fill="#64748B" text-anchor="end">IELTS Writing Analyzer · NLP Project</text>
+</svg>

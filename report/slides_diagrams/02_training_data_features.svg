@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#F8FAFC" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#059669" stroke="none" stroke-width="0"/>
+<rect x="48" y="30" width="274" height="30" rx="15" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="185.0" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">SƠ ĐỒ 2 / 3 · DỮ LIỆU &amp; ĐẶC TRƯNG</text>
+<text x="48" y="96" font-family="Noto Sans" font-size="32" font-weight="800" fill="#0F172A" text-anchor="start">Tổng Quan Dữ Liệu Huấn Luyện, Tập Benchmark &amp; 47 Đặc Trưng NLP</text>
+<text x="48" y="126" font-family="Noto Sans" font-size="16" font-weight="400" fill="#475569" text-anchor="start">1,000 bài IELTS Academic thực cân bằng tuyệt đối theo band + 56 mẫu benchmark chuyên biệt + 576 gốc từ AWL</text>
+<rect x="1369" y="30" width="183" height="30" rx="15" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.2"/><text x="1460.5" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#4F46E5" text-anchor="middle">GroupKFold (4-fold)</text>
+<rect x="1176" y="30" width="183" height="30" rx="15" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/><text x="1267.5" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#2563EB" text-anchor="middle">898 Nhóm Đề Độc Lập</text>
+<rect x="991" y="30" width="175" height="30" rx="15" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="1078.5" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">1,000 Bài Train ML</text>
+<line x1="48" y1="146" x2="1552" y2="146" stroke="#E2E8F0" stroke-width="1.5"/>
+<rect x="48.0" y="168" width="361.0" height="134" rx="14" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.8"/>
+<rect x="48.0" y="168" width="361.0" height="6" rx="3" fill="#059669" stroke="none" stroke-width="1.5"/>
+<text x="66.0" y="200" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#059669" text-anchor="start">Tập Huấn Luyện Chính (ML)</text>
+<text x="66.0" y="240" font-family="Noto Sans" font-size="30" font-weight="800" fill="#0F172A" text-anchor="start">1,000 bài</text>
+<text x="66.0" y="266" font-family="Noto Sans Mono" font-size="12.5" font-weight="600" fill="#475569" text-anchor="start">real_ielts_essays.json (writing9)</text>
+<text x="66.0" y="286" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">TB 292.6 từ/bài · 898 nhóm đề/tác giả</text>
+<rect x="429.0" y="168" width="361.0" height="134" rx="14" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.8"/>
+<rect x="429.0" y="168" width="361.0" height="6" rx="3" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="447.0" y="200" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#2563EB" text-anchor="start">Benchmark Ngữ Pháp (Exp 1)</text>
+<text x="447.0" y="240" font-family="Noto Sans" font-size="30" font-weight="800" fill="#0F172A" text-anchor="start">32 câu</text>
+<text x="447.0" y="266" font-family="Noto Sans Mono" font-size="12.5" font-weight="600" fill="#475569" text-anchor="start">grammar_benchmark.json</text>
+<text x="447.0" y="286" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">24 câu lỗi (8 nhóm) + 8 câu chuẩn sạch</text>
+<rect x="810.0" y="168" width="361.0" height="134" rx="14" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.8"/>
+<rect x="810.0" y="168" width="361.0" height="6" rx="3" fill="#7C3AED" stroke="none" stroke-width="1.5"/>
+<text x="828.0" y="200" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#7C3AED" text-anchor="start">Benchmark Lạc Đề (Exp 3)</text>
+<text x="828.0" y="240" font-family="Noto Sans" font-size="30" font-weight="800" fill="#0F172A" text-anchor="start">24 bài</text>
+<text x="828.0" y="266" font-family="Noto Sans Mono" font-size="12.5" font-weight="600" fill="#475569" text-anchor="start">essays.json (18 T2 + 6 T1)</text>
+<text x="828.0" y="286" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">22 bài đúng đề + 2 bài cố tình lạc đề</text>
+<rect x="1191.0" y="168" width="361.0" height="134" rx="14" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.8"/>
+<rect x="1191.0" y="168" width="361.0" height="6" rx="3" fill="#D97706" stroke="none" stroke-width="1.5"/>
+<text x="1209.0" y="200" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#D97706" text-anchor="start">Từ Điển &amp; Pretrained</text>
+<text x="1209.0" y="240" font-family="Noto Sans" font-size="30" font-weight="800" fill="#0F172A" text-anchor="start">576 AWL + 3</text>
+<text x="1209.0" y="266" font-family="Noto Sans Mono" font-size="12.5" font-weight="600" fill="#475569" text-anchor="start">awl.json · spaCy · SBERT · WN</text>
+<text x="1209.0" y="286" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">en_core_web_sm, all-MiniLM-L6-v2, WordNet</text>
+<rect x="48" y="322" width="736" height="396" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="72" y="358" font-family="Noto Sans" font-size="19" font-weight="800" fill="#0F172A" text-anchor="start">Phân Bố 1,000 Bài Thực Theo Band Score (4.0 → 8.5)</text>
+<text x="72" y="382" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">Lấy mẫu cân bằng 100 bài ở mỗi mức 0.5 band — tránh mô hình tụ về điểm trung bình 6.0</text>
+<line x1="104" y1="576.0" x2="750" y2="576.0" stroke="#E2E8F0" stroke-width="1" stroke-dasharray=""/>
+<text x="92" y="581.0" font-family="Noto Sans Mono" font-size="13" font-weight="400" fill="#64748B" text-anchor="end">0</text>
+<line x1="104" y1="505.5652173913044" x2="750" y2="505.5652173913044" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="92" y="510.5652173913044" font-family="Noto Sans Mono" font-size="13" font-weight="400" fill="#64748B" text-anchor="end">50</text>
+<line x1="104" y1="435.1304347826087" x2="750" y2="435.1304347826087" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="92" y="440.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="400" fill="#64748B" text-anchor="end">100</text>
+<rect x="114.0" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#D97706" stroke="none" stroke-width="1.5"/>
+<text x="136.3" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="136.3" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">4.0</text>
+<rect x="178.6" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#D97706" stroke="none" stroke-width="1.5"/>
+<text x="200.89999999999998" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="200.89999999999998" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">4.5</text>
+<rect x="243.2" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#D97706" stroke="none" stroke-width="1.5"/>
+<text x="265.5" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="265.5" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">5.0</text>
+<rect x="307.79999999999995" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="330.09999999999997" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="330.09999999999997" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">5.5</text>
+<rect x="372.4" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="394.7" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="394.7" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">6.0</text>
+<rect x="437.0" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="459.3" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="459.3" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">6.5</text>
+<rect x="501.59999999999997" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#059669" stroke="none" stroke-width="1.5"/>
+<text x="523.9" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="523.9" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">7.0</text>
+<rect x="566.1999999999999" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#059669" stroke="none" stroke-width="1.5"/>
+<text x="588.4999999999999" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="588.4999999999999" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">7.5</text>
+<rect x="630.8" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#059669" stroke="none" stroke-width="1.5"/>
+<text x="653.0999999999999" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="653.0999999999999" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">8.0</text>
+<rect x="695.4" y="435.1304347826087" width="44.599999999999994" height="140.8695652173913" rx="7" fill="#059669" stroke="none" stroke-width="1.5"/>
+<text x="717.6999999999999" y="427.1304347826087" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">100</text>
+<text x="717.6999999999999" y="598" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#475569" text-anchor="middle">8.5</text>
+<text x="72" y="632" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">Tỷ lệ dạng đề trong 1,000 bài thực (đã loại thư General Training):</text>
+<rect x="72" y="644" width="673" height="28" rx="6" fill="#059669" stroke="none" stroke-width="1.5"/>
+<rect x="747" y="644" width="13" height="28" rx="4" fill="#D97706" stroke="none" stroke-width="1.5"/>
+<text x="408.5" y="663" font-family="Noto Sans" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Academic Task 2: 979 bài (97.9%)</text>
+<rect x="72" y="684" width="12" height="12" rx="3" fill="#059669" stroke="none" stroke-width="1.5"/>
+<text x="92" y="695" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Academic Task 2: 979 bài (97.9%)</text>
+<rect x="334" y="684" width="12" height="12" rx="3" fill="#D97706" stroke="none" stroke-width="1.5"/>
+<text x="354" y="695" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Academic Task 1: 21 bài (2.1% — giới hạn cần mở rộng)</text>
+<rect x="812" y="322" width="740" height="396" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="836" y="358" font-family="Noto Sans" font-size="19" font-weight="800" fill="#0F172A" text-anchor="start">Cấu Trúc 47 Đặc Trưng NLP Đầu Vào ML</text>
+<text x="836" y="382" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">Đồng bộ 100% giữa huấn luyện &amp; suy luận (FEATURE_NAMES trong scoring.py)</text>
+<text x="836" y="416" font-family="Noto Sans" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="start">Syntax &amp; T-unit</text>
+<text x="1528" y="416" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#4F46E5" text-anchor="end">13 / 47 (27.7%)</text>
+<rect x="836" y="424" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="424" width="191" height="14" rx="7" fill="#4F46E5" stroke="none" stroke-width="1.5"/>
+<text x="836" y="454" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">simple/compound/complex, MLT, MLC, C/T, DC/C, Shannon...</text>
+<text x="836" y="474" font-family="Noto Sans" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="start">Coherence &amp; Cohesion</text>
+<text x="1528" y="474" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#7C3AED" text-anchor="end">12 / 47 (25.5%)</text>
+<rect x="836" y="482" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="482" width="176" height="14" rx="7" fill="#7C3AED" stroke="none" stroke-width="1.5"/>
+<text x="836" y="512" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">4 nhóm điểm, SBERT nội đoạn, từ nối 6 loại, alerts...</text>
+<text x="836" y="532" font-family="Noto Sans" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="start">Lexical Resource</text>
+<text x="1528" y="532" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#059669" text-anchor="end">11 / 47 (23.4%)</text>
+<rect x="836" y="540" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="540" width="161" height="14" rx="7" fill="#059669" stroke="none" stroke-width="1.5"/>
+<text x="836" y="570" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">AWL ratio, TTR, MTLD (chặn ≤150), MATTR, HD-D, collocations</text>
+<text x="836" y="590" font-family="Noto Sans" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="start">Task Response</text>
+<text x="1528" y="590" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#D97706" text-anchor="end">8 / 47 (17.0%)</text>
+<rect x="836" y="598" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="598" width="117" height="14" rx="7" fill="#D97706" stroke="none" stroke-width="1.5"/>
+<text x="836" y="628" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">SBERT Prompt↔Essay, keyword coverage, thesis, off-topic</text>
+<text x="836" y="648" font-family="Noto Sans" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="start">Grammar Rules</text>
+<text x="1528" y="648" font-family="Noto Sans Mono" font-size="13.5" font-weight="700" fill="#2563EB" text-anchor="end">3 / 47 (6.4%)</text>
+<rect x="836" y="656" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="656" width="44" height="14" rx="7" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="836" y="686" font-family="Noto Sans" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">total_errors, error_rate_per_100_words, error_category_count</text>
+<rect x="48" y="736" width="1504" height="102" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.6"/>
+<rect x="68" y="752" width="265" height="26" rx="13" fill="#D97706" stroke="#D97706" stroke-width="1.2"/><text x="200.5" y="769.32" font-family="Noto Sans" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">KIỂM ĐỊNH DỮ LIỆU &amp; CHỐNG RÒ RỈ</text>
+<text x="350" y="770" font-family="Noto Sans" font-size="14.5" font-weight="700" fill="#0F172A" text-anchor="start">Loại bỏ tập chillies (8,049 bài nhiễu, QWK ~0.21) → Chọn 1,000 bài writing9 sạch (QWK 0.4676)</text>
+<text x="68" y="800" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• Chiến lược chia tập: GroupKFold(n_splits=4) theo 898 nhóm đề/tác giả (750 train / 250 test mỗi fold, 0% trùng đề giữa train &amp; test) + Nested GroupKFold (4×3).</text>
+<text x="68" y="823" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">• Xử lý ngoại lai: chặn trần MTLD ≤ 150.0 để tránh bài Band 8.5 ít lặp bị nổ StandardScaler (&gt;10σ) khiến SVR RBF tụt về intercept ~6.0.</text>
+<line x1="48" y1="854" x2="1552" y2="854" stroke="#E2E8F0" stroke-width="1"/><text x="48" y="880" font-family="Noto Sans" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">Nguồn dữ liệu: HuggingFace ndtran0101/writing9-ielts-essays (Academic) · evaluation/fetch_real_dataset.py</text><text x="1552" y="880" font-family="Noto Sans" font-size="13" font-weight="600" fill="#64748B" text-anchor="end">IELTS Writing Analyzer · NLP Project</text>
+</svg>

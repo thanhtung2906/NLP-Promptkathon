@@ -382,3 +382,32 @@ def test_sprint1_research_invariants():
         assert sc.overall == round_ielts_band(
             (sc.task_response + sc.coherence_cohesion + sc.lexical_resource + sc.grammatical_range) / 4.0
         )
+
+
+def test_ml_guardrails_extreme_weak_and_off_topic():
+    """Verify ML z-clipping + IELTS rubric guardrails cap severe weak/off-topic essays without collapsing."""
+    if not scoring.MODEL_PATH.exists():
+        pytest.skip("band_model.joblib not available")
+
+    from backend.schemas import CoherenceAlert
+
+    weak_lex, weak_gram, weak_syn, weak_coh, weak_tr = _sample_results(word_count=180, error_rate=8.5)
+    weak_lex = weak_lex.model_copy(update={"academic_word_ratio": 0.0, "mtld": 52.0})
+    weak_coh = weak_coh.model_copy(
+        update={
+            "alerts": [
+                CoherenceAlert(sentence_indices=[i, i + 1], alert_type="topic_shift", similarity=0.1, message="abrupt shift")
+                for i in range(6)
+            ]
+        }
+    )
+    weak_pred = scoring.predict_band(weak_lex, weak_gram, weak_syn, weak_coh, weak_tr, scoring_mode="ml")
+    assert weak_pred.scoring_mode == "ml"
+    assert weak_pred.scores.grammatical_range <= 4.0
+    assert weak_pred.scores.lexical_resource <= 4.5
+    assert weak_pred.scores.coherence_cohesion <= 4.5
+    assert weak_pred.scores.task_response <= 5.0
+    assert weak_pred.scores.overall <= 4.5
+
+    off_pred = scoring.predict_band(*_sample_results(off_topic=True), scoring_mode="ml")
+    assert off_pred.scores.task_response <= 3.5

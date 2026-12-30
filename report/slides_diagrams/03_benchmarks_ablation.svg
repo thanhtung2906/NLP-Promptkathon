@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#F8FAFC" stroke="none" stroke-width="0"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#059669" stroke="none" stroke-width="0"/>
+<rect x="48" y="30" width="274" height="30" rx="15" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="185.0" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">SƠ ĐỒ 3 / 3 · KẾT QUẢ THỰC NGHIỆM</text>
+<text x="48" y="96" font-family="Noto Sans" font-size="32" font-weight="800" fill="#0F172A" text-anchor="start">Đánh Giá 8 Mô Hình Chấm Điểm &amp; Nghiên Cứu Ablation 6 Chặng</text>
+<text x="48" y="126" font-family="Noto Sans" font-size="16" font-weight="400" fill="#475569" text-anchor="start">Đo lường tái lập (random_state=42) trên 1,000 bài thực với GroupKFold 4-fold, Nested CV, Grammar F1 và Off-topic Detection</text>
+<rect x="1377" y="30" width="175" height="30" rx="15" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.2"/><text x="1464.5" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#4F46E5" text-anchor="middle">Grammar F1: 0.8936</text>
+<rect x="1200" y="30" width="167" height="30" rx="15" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/><text x="1283.5" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#2563EB" text-anchor="middle">Nested CV: 0.4548</text>
+<rect x="966" y="30" width="224" height="30" rx="15" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="1078.0" y="49.68" font-family="Noto Sans" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">SVR tốt nhất: QWK 0.4676</text>
+<line x1="48" y1="146" x2="1552" y2="146" stroke="#E2E8F0" stroke-width="1.5"/>
+<rect x="48" y="168" width="736" height="468" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="72" y="204" font-family="Noto Sans" font-size="19" font-weight="800" fill="#0F172A" text-anchor="start">Thực Nghiệm 2: So Sánh 8 Mô Hình (QWK ↑ / MAE ↓)</text>
+<text x="72" y="228" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">Dự đoán độc lập 4 tiêu chí → trung bình làm tròn 0.5 ra Overall (1,000 bài, GroupKFold 4-fold)</text>
+<text x="639" y="248" font-family="Noto Sans Mono" font-size="12" font-weight="700" fill="#64748B" text-anchor="start">QWK · MAE</text>
+<rect x="62" y="257" width="708" height="36" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+<text x="72" y="280" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#059669" text-anchor="start">SVR (47 feat) ★ Đang triển khai</text>
+<rect x="342" y="266" width="285" height="18" rx="9" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="342" y="266" width="256" height="18" rx="9" fill="#059669" stroke="none" stroke-width="1.5"/>
+<text x="639" y="280" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#059669" text-anchor="start">0.4676 · 0.97</text>
+<text x="72" y="322" font-family="Noto Sans" font-size="13.5" font-weight="500" fill="#0F172A" text-anchor="start">Ridge Regression (47 feat)</text>
+<rect x="342" y="308" width="285" height="18" rx="9" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="342" y="308" width="248" height="18" rx="9" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="639" y="322" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">0.4527 · 0.99</text>
+<text x="72" y="364" font-family="Noto Sans" font-size="13.5" font-weight="500" fill="#0F172A" text-anchor="start">Linear Regression (47 feat)</text>
+<rect x="342" y="350" width="285" height="18" rx="9" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="342" y="350" width="245" height="18" rx="9" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="639" y="364" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">0.4485 · 1.00</text>
+<text x="72" y="406" font-family="Noto Sans" font-size="13.5" font-weight="500" fill="#0F172A" text-anchor="start">Ridge Hybrid (47 + 384 SBERT)</text>
+<rect x="342" y="392" width="285" height="18" rx="9" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="342" y="392" width="245" height="18" rx="9" fill="#4F46E5" stroke="none" stroke-width="1.5"/>
+<text x="639" y="406" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">0.4480 · 1.02</text>
+<text x="72" y="448" font-family="Noto Sans" font-size="13.5" font-weight="500" fill="#0F172A" text-anchor="start">Random Forest (47 feat)</text>
+<rect x="342" y="434" width="285" height="18" rx="9" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="342" y="434" width="245" height="18" rx="9" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="639" y="448" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">0.4472 · 0.98</text>
+<text x="72" y="490" font-family="Noto Sans" font-size="13.5" font-weight="500" fill="#0F172A" text-anchor="start">Gradient Boosting (47 feat)</text>
+<rect x="342" y="476" width="285" height="18" rx="9" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="342" y="476" width="233" height="18" rx="9" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<text x="639" y="490" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">0.4266 · 0.99</text>
+<text x="72" y="532" font-family="Noto Sans" font-size="13.5" font-weight="500" fill="#0F172A" text-anchor="start">SVR Hybrid (47 + 384 SBERT)</text>
+<rect x="342" y="518" width="285" height="18" rx="9" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="342" y="518" width="223" height="18" rx="9" fill="#4F46E5" stroke="none" stroke-width="1.5"/>
+<text x="639" y="532" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">0.4084 · 1.02</text>
+<text x="72" y="574" font-family="Noto Sans" font-size="13.5" font-weight="500" fill="#0F172A" text-anchor="start">Rule-based Baseline (Rubric)</text>
+<rect x="342" y="560" width="285" height="18" rx="9" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="342" y="560" width="81" height="18" rx="9" fill="#E11D48" stroke="none" stroke-width="1.5"/>
+<text x="639" y="574" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">0.1488 · 1.34</text>
+<text x="72" y="620" font-family="Noto Sans" font-size="13" font-weight="600" fill="#475569" text-anchor="start">Nested GroupKFold (outer=4, inner=3): QWK = 0.4548 · MAE = 0.9815 (SVR thắng 3/4 folds)</text>
+<rect x="812" y="168" width="740" height="468" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="836" y="204" font-family="Noto Sans" font-size="19" font-weight="800" fill="#0F172A" text-anchor="start">Thực Nghiệm 4: Ablation 6 Chặng (SVR)</text>
+<text x="836" y="228" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">Đóng góp từng nhóm đặc trưng NLP khi cộng dồn từ 11 → 47 chiều</text>
+<rect x="836" y="250" width="26" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+<text x="849" y="266" font-family="Noto Sans" font-size="13" font-weight="800" fill="#0F172A" text-anchor="middle">A</text>
+<text x="870" y="266" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">Lexical only (11f)</text>
+<text x="1528" y="266" font-family="Noto Sans Mono" font-size="12.5" font-weight="700" fill="#64748B" text-anchor="end">QWK 0.3391 · MAE 1.094</text>
+<rect x="836" y="276" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="276" width="451" height="14" rx="7" fill="#64748B" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="307" width="26" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+<text x="849" y="323" font-family="Noto Sans" font-size="13" font-weight="800" fill="#0F172A" text-anchor="middle">B</text>
+<text x="870" y="323" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">+ Grammar (bước nhảy lớn nhất) (14f)</text>
+<text x="1528" y="323" font-family="Noto Sans Mono" font-size="12.5" font-weight="700" fill="#059669" text-anchor="end">QWK 0.4786 · MAE 0.972 (+0.1395)</text>
+<rect x="836" y="333" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="333" width="636" height="14" rx="7" fill="#059669" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="364" width="26" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+<text x="849" y="380" font-family="Noto Sans" font-size="13" font-weight="800" fill="#0F172A" text-anchor="middle">C</text>
+<text x="870" y="380" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">+ Syntax (T-unit / Clause) (27f)</text>
+<text x="1528" y="380" font-family="Noto Sans Mono" font-size="12.5" font-weight="700" fill="#2563EB" text-anchor="end">QWK 0.4600 · MAE 0.980 (-0.0186)</text>
+<rect x="836" y="390" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="390" width="612" height="14" rx="7" fill="#2563EB" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="421" width="26" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+<text x="849" y="437" font-family="Noto Sans" font-size="13" font-weight="800" fill="#0F172A" text-anchor="middle">D</text>
+<text x="870" y="437" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">+ Coherence (TF-IDF) (39f)</text>
+<text x="1528" y="437" font-family="Noto Sans Mono" font-size="12.5" font-weight="700" fill="#0D9488" text-anchor="end">QWK 0.4760 · MAE 0.972 (+0.0160)</text>
+<rect x="836" y="447" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="447" width="633" height="14" rx="7" fill="#0D9488" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="478" width="26" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+<text x="849" y="494" font-family="Noto Sans" font-size="13" font-weight="800" fill="#0F172A" text-anchor="middle">E</text>
+<text x="870" y="494" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">+ Task Response (MAE tốt nhất) (47f)</text>
+<text x="1528" y="494" font-family="Noto Sans Mono" font-size="12.5" font-weight="700" fill="#059669" text-anchor="end">QWK 0.4782 · MAE 0.964 (+0.0022)</text>
+<rect x="836" y="504" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="504" width="636" height="14" rx="7" fill="#059669" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="535" width="26" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+<text x="849" y="551" font-family="Noto Sans" font-size="13" font-weight="800" fill="#0F172A" text-anchor="middle">F</text>
+<text x="870" y="551" font-family="Noto Sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="start">Full NLP + SBERT Similarity (47f)</text>
+<text x="1528" y="551" font-family="Noto Sans Mono" font-size="12.5" font-weight="700" fill="#4F46E5" text-anchor="end">QWK 0.4676 · MAE 0.974 (-0.0106)</text>
+<rect x="836" y="561" width="692" height="14" rx="7" fill="#F1F5F9" stroke="none" stroke-width="1.5"/>
+<rect x="836" y="561" width="622" height="14" rx="7" fill="#4F46E5" stroke="none" stroke-width="1.5"/>
+<text x="836" y="620" font-family="Noto Sans" font-size="13" font-weight="600" fill="#475569" text-anchor="start">Nhận xét: Nối thô 384-d SBERT giảm QWK (0.4084) do SBERT mã hóa chủ đề hơn chất lượng viết.</text>
+<rect x="48" y="654" width="486.6666666666667" height="184" rx="14" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.8"/>
+<text x="68" y="686" font-family="Noto Sans" font-size="15.5" font-weight="800" fill="#059669" text-anchor="start">SVR Theo 4 Tiêu Chí Độc Lập (4-fold CV)</text>
+<text x="68" y="718" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#0F172A" text-anchor="start">Task Response (TR)</text>
+<text x="514.6666666666667" y="718" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#475569" text-anchor="end">QWK 0.4255 · MAE 0.79</text>
+<text x="68" y="747" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#0F172A" text-anchor="start">Grammatical Range (GRA)</text>
+<text x="514.6666666666667" y="747" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#475569" text-anchor="end">QWK 0.4211 · MAE 1.51</text>
+<text x="68" y="776" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#0F172A" text-anchor="start">Lexical Resource (LR)</text>
+<text x="514.6666666666667" y="776" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#475569" text-anchor="end">QWK 0.4180 · MAE 1.30</text>
+<text x="68" y="805" font-family="Noto Sans" font-size="13.5" font-weight="400" fill="#0F172A" text-anchor="start">Coherence &amp; Cohesion (CC)</text>
+<text x="514.6666666666667" y="805" font-family="Noto Sans Mono" font-size="13" font-weight="700" fill="#475569" text-anchor="end">QWK 0.4052 · MAE 0.74</text>
+<rect x="556.6666666666667" y="654" width="486.6666666666667" height="184" rx="14" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.8"/>
+<text x="576.6666666666667" y="686" font-family="Noto Sans" font-size="15.5" font-weight="800" fill="#2563EB" text-anchor="start">Thực Nghiệm 1: Ngữ Pháp (32 Câu)</text>
+<text x="576.6666666666667" y="730" font-family="Noto Sans" font-size="30" font-weight="800" fill="#0F172A" text-anchor="start">F1 = 0.8936</text>
+<rect x="781.6666666666667" y="706" width="150" height="28" rx="14" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/><text x="856.6666666666667" y="724.5" font-family="Noto Sans" font-size="12.5" font-weight="700" fill="#059669" text-anchor="middle">+22.7% vs Regex</text>
+<text x="576.6666666666667" y="768" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• Custom spaCy Rules: P 0.913 · R 0.875 · Clean FPR 0.0%</text>
+<text x="576.6666666666667" y="794" font-family="Noto Sans" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">• Simple Regex Baseline: F1 0.6667 · Clean FPR 12.5%</text>
+<text x="576.6666666666667" y="818" font-family="Noto Sans" font-size="13" font-weight="600" fill="#2563EB" text-anchor="start">• 5/8 nhóm lỗi đạt F1 = 1.00 (tense, prep, punct...)</text>
+<rect x="1065.3333333333335" y="654" width="486.6666666666667" height="184" rx="14" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.8"/>
+<text x="1085.3333333333335" y="686" font-family="Noto Sans" font-size="15.5" font-weight="800" fill="#7C3AED" text-anchor="start">Thực Nghiệm 3: Phát Hiện Lạc Đề (24 Bài)</text>
+<text x="1085.3333333333335" y="730" font-family="Noto Sans" font-size="30" font-weight="800" fill="#0F172A" text-anchor="start">Acc = 100%</text>
+<rect x="1290.3333333333335" y="706" width="146" height="28" rx="14" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.2"/><text x="1363.3333333333335" y="724.5" font-family="Noto Sans" font-size="12.5" font-weight="700" fill="#7C3AED" text-anchor="middle">Margin +0.5114</text>
+<text x="1085.3333333333335" y="768" font-family="Noto Sans" font-size="13" font-weight="400" fill="#475569" text-anchor="start">• SBERT Cosine: On-topic 0.686 vs Off-topic 0.175</text>
+<text x="1085.3333333333335" y="794" font-family="Noto Sans" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">• TF-IDF Cosine Baseline: Acc 8.3% (Margin 0.110)</text>
+<text x="1085.3333333333335" y="818" font-family="Noto Sans" font-size="13" font-weight="600" fill="#7C3AED" text-anchor="start">• Ngưỡng phân tách sạch tại cosine = 0.30</text>
+<line x1="48" y1="854" x2="1552" y2="854" stroke="#E2E8F0" stroke-width="1"/><text x="48" y="880" font-family="Noto Sans" font-size="13" font-weight="400" fill="#64748B" text-anchor="start">Nguồn thực nghiệm: evaluation/evaluate.py → evaluation/results.json (random_state=42)</text><text x="1552" y="880" font-family="Noto Sans" font-size="13" font-weight="600" fill="#64748B" text-anchor="end">IELTS Writing Analyzer · NLP Project</text>
+</svg>
